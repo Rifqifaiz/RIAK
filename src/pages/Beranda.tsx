@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import logoBaruBiru from '../assets/riak-logo-baru-biru.png';
+import logoBaruBiru from '../assets/riak-logo-baru-gradasi.png';
 import logoBaruPutih from '../assets/riak-logo-baru-putih.png';
 import { Link, useNavigate } from 'react-router-dom';
 import { SectionTag, StatTile } from '../components/common/CommonUi';

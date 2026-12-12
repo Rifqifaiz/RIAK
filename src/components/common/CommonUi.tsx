@@ -2,7 +2,7 @@ import React from 'react';
 
 import logoTerang from '../../assets/riak-logo-light.png';
 import logoGelap from '../../assets/riak-logo-dark.png';
-import logoBaruBiru from '../../assets/riak-logo-baru-biru.png';
+import logoBaruBiru from '../../assets/riak-logo-baru-gradasi.png';
 import logoBaruPutih from '../../assets/riak-logo-baru-putih.png';
 
 /**
