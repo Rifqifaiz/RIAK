@@ -11,6 +11,7 @@ import { LeadTime } from '../types';
 import { SectionTag, StatTile, GradientCard } from '../components/common/CommonUi';
 import { Angka } from '../components/common/Angka';
 import { StatusBadge } from '../components/common/StatusBadge';
+import { TanpaDenganRiak } from '../components/studi/TanpaDenganRiak';
 
 // Rentang simulasi & grafik
 const SIM_START = '2021-05-15';
@@ -587,6 +588,9 @@ export const StudiKasus: React.FC = () => {
           Pita BWB di grafik = tanggal penuh dikurangi waktu tunggu TT RS darurat (5–11 hari) → 11–20 Juni.
         </p>
       </GradientCard>
+
+      {/* Tanpa RIAK vs Dengan RIAK (Final Pitch Deck slide 8) */}
+      <TanpaDenganRiak />
 
       {/* Keterbatasan SPEC §9.5 */}
       <div className="rounded-2xl border-2 border-status-siaga/30 bg-status-siaga-bg/40 p-5">
