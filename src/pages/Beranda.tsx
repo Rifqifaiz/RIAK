@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { SectionTag, StatTile } from '../components/common/CommonUi';
 import { Angka } from '../components/common/Angka';
 import { GlobeToMap } from '../components/interactive/GlobeToMap';
@@ -9,7 +9,15 @@ import {
 } from '../components/common/Illustrations';
 import {
   ArrowRight, Activity, Map, ShieldAlert, GraduationCap, Play, Sparkles, Link2, Database, UserCheck, FileCheck2, Check,
+  Layers, ListChecks, CalendarCheck, Plug, Bell, PackageX, Truck, CalendarClock, History, Hourglass,
 } from 'lucide-react';
+import { StatusBadge } from '../components/common/StatusBadge';
+import { ModulIcon } from '../components/common/ModulIcon';
+import { useDiseaseModules } from '../data/useModules';
+import { useScenario } from '../store/scenario';
+import { kebutuhanHarian, tanggalHabis, bwbPerJalur, fmtTanggal } from '../engine/bwbObat';
+import { biayaPengadaan2021, fmtMiliar, SUMBER_DAMPAK_2021 } from '../engine/dampak2021';
+import { ModulId } from '../types';
 import { TAGLINE, ONE_LINER_AWAL, ONE_LINER_BWB, ONE_LINER_AKHIR, SUB_ONE_LINER } from '../content/brand';
 
 interface BerandaProps {
@@ -22,9 +30,9 @@ const STEPS = [
   {
     key: 'radar',
     name: 'RADAR',
-    phase: 'Fase −1 · wabah di luar negeri',
-    question: 'Kapan & lewat mana penyakit masuk?',
-    features: ['Umpan wabah global WHO', 'Kartu profil patogen', 'Pintu masuk prioritas', 'Jam pra-kedatangan'],
+    phase: 'Sepanjang tahun · Fase −1 saat pandemi',
+    question: 'Ada sinyal lonjakan? Dari mana datangnya?',
+    features: ['Sinyal SKDR, BMKG, WHO DON, ASIK', 'Kartu pola & profil patogen', 'Pintu masuk prioritas', 'Jam pra-kedatangan (pandemi)'],
     to: '/radar',
     icon: Activity,
     Illu: IlluRadar,
@@ -32,9 +40,9 @@ const STEPS = [
   {
     key: 'riak',
     name: 'PETA RIAK',
-    phase: 'Fase 0–2 · kasus pertama sampai minggu 3+',
+    phase: 'Mode puncak pandemi · modul lain TKT 2',
     question: 'Ke mana & secepat apa menyebar?',
-    features: ['Peta 13 kab/kota Jabodetabek', 'Kalibrasi harian', 'Rentang ketidakpastian P10–P90'],
+    features: ['Peta 13 kab/kota Jabodetabek', 'Kalibrasi harian', 'Rentang ketidakpastian P10–P90', 'Rentang P50/P90'],
     to: '/peta',
     icon: Map,
     Illu: IlluPeta,
@@ -44,7 +52,7 @@ const STEPS = [
     name: 'RESPONS',
     phase: 'Semua fase',
     question: 'Apa yang disiapkan, di mana, sampai kapan?',
-    features: ['Hitung mundur per faskes', 'Batas Waktu Bertindak (BWB)', 'Pinjam antarfaskes', 'Daftar kesiapsiagaan'],
+    features: ['BWB obat & BMHP per jalur', 'Paket Kebutuhan per Kejadian', 'Hitung mundur TT/ICU/O₂ per RS (pandemi)', 'Visibilitas stok lintas faskes'],
     to: '/respons',
     icon: ShieldAlert,
     Illu: IlluRespons,
@@ -69,6 +77,7 @@ const MORE = [
 
 const PRINSIP = [
   { icon: Link2, label: 'Penghubung, bukan pengganti' },
+  { icon: Layers, label: 'Lapisan, bukan pesaing sistem pemerintah' },
   { icon: Database, label: 'Data agregat saja' },
   { icon: UserCheck, label: 'Keputusan oleh pejabat' },
   { icon: FileCheck2, label: 'Setiap angka bersumber' },
@@ -85,6 +94,31 @@ export const Beranda: React.FC<BerandaProps> = ({ onReplaySplash, introPlaying =
   }, [autoplay]);
 
   const current = STEPS[step];
+  const modul = useDiseaseModules();
+  const setScenario = useScenario((st) => st.setScenario);
+  const navigate = useNavigate();
+  const biaya = useMemo(() => biayaPengadaan2021(), []);
+
+  // Contoh keluaran deck (slide 5): Infus RL 400 kolf, P90 8,5 kolf/hari, hari ini 1 Feb 2027, S = 3
+  const contoh = useMemo(() => {
+    const kebutuhan = kebutuhanHarian(Array(120).fill(4.25), { proporsi: 0.5, jumlahPerPasienPerHari: 2, lamaHari: 2 });
+    const tHabis = tanggalHabis(400, kebutuhan, '2027-02-01');
+    const jalur = bwbPerJalur(
+      tHabis,
+      [
+        { id: 'reguler', nama: 'BWB Jalur Reguler', L_hari: 30 },
+        { id: 'darurat', nama: 'BWB Jalur Darurat', L_hari: 2 },
+      ],
+      3,
+      '2027-02-01',
+    );
+    return { tHabis, jalur };
+  }, []);
+
+  const bukaPola = (id: ModulId) => {
+    setScenario(id);
+    navigate(`/pola#${id}`);
+  };
 
   return (
     <div className="relative z-10 pb-16">
@@ -147,6 +181,135 @@ export const Beranda: React.FC<BerandaProps> = ({ onReplaySplash, introPlaying =
       </section>
 
       <div className="mx-auto max-w-[1240px] space-y-16 px-4 pt-12">
+        {/* Latar belakang (slide 2) */}
+        <section>
+          <Reveal className="mb-5">
+            <SectionTag>LATAR BELAKANG</SectionTag>
+            <h2 className="mt-2 font-display text-2xl md:text-3xl font-bold text-ink">Bukan kasus tunggal: lonjakan wabah terus berulang</h2>
+          </Reveal>
+          {modul && (
+            <div className="space-y-5">
+              <div>
+                <span className="mb-2 inline-block rounded-full bg-brand-blue px-3 py-1 text-[11px] font-bold tracking-wider text-white">SETIAP TAHUN</span>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {modul.latar_belakang.setiap_tahun.map((a, i) => {
+                    const m = modul.modul.find((x) => x.id === a.modul);
+                    return (
+                      <Reveal key={a.label} delay={i * 80} className="h-full [&>div]:h-full">
+                        <StatTile
+                          title={m ? `${m.nama_pendek} · ${m.pola}` : ''}
+                          value={<Angka nilai={a.nilai} status="BERSUMBER" sumber={a.sumber} />}
+                          subtext={a.label}
+                          statusBadge={m && <ModulIcon ikon={m.ikon} className="h-4 w-4 text-brand-blue" />}
+                        />
+                      </Reveal>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+                <div className="lg:col-span-2">
+                  <span className="mb-2 inline-block rounded-full bg-brand-pink px-3 py-1 text-[11px] font-bold tracking-wider text-white">SAAT PANDEMI</span>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    {modul.latar_belakang.saat_pandemi.map((a, i) => (
+                      <Reveal key={a.label} delay={i * 80} className="h-full [&>div]:h-full">
+                        <StatTile
+                          title={a.label}
+                          value={<Angka nilai={a.nilai} status="BERSUMBER" sumber={a.sumber} />}
+                          subtext={a.sumber}
+                          accentColor="bg-brand-pink"
+                        />
+                      </Reveal>
+                    ))}
+                  </div>
+                </div>
+                <Reveal className="h-full">
+                  <div className="flex h-full flex-col justify-between gap-3 rounded-2xl border border-line bg-surface p-5 shadow-card">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-brand-blue">Akar masalah</span>
+                    <ul className="space-y-2">
+                      {modul.latar_belakang.akar_masalah.map((t, i) => {
+                        const Ikon = [Database, History, Hourglass][i] ?? Check;
+                        return (
+                          <li key={t} className="flex items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-sm font-semibold text-ink">
+                            <Ikon className="h-4 w-4 shrink-0 text-brand-pink" /> {t}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <p className="font-display text-lg font-bold italic text-brand-pink">“{modul.latar_belakang.pertanyaan_kunci}”</p>
+                  </div>
+                </Reveal>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Lima pola, satu radar (slide 5) */}
+        <section>
+          <Reveal className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <SectionTag>SOLUSI</SectionTag>
+              <h2 className="mt-2 font-display text-2xl md:text-3xl font-bold text-ink">
+                Lima pola, satu radar: RIAK menghitung kapan paling lambat bersiap
+              </h2>
+            </div>
+            <Link to="/pola" className="text-sm font-semibold text-brand-blue hover:underline">
+              Lihat lima pola →
+            </Link>
+          </Reveal>
+          {modul && (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              {modul.modul.map((m, i) => (
+                <Reveal key={m.id} delay={i * 80} className="h-full">
+                  <button
+                    type="button"
+                    onClick={() => bukaPola(m.id)}
+                    className={`group relative flex h-full w-full flex-col gap-3 rounded-2xl border p-4 text-left shadow-card transition hover:-translate-y-0.5 hover:shadow-elevated ${
+                      m.kelompok_menu === 'MODE_PUNCAK' ? 'border-brand-pink/30 bg-brand-pink-50/60' : 'border-line bg-surface'
+                    }`}
+                  >
+                    {m.kelompok_menu === 'MODE_PUNCAK' && (
+                      <span className="absolute -top-2.5 right-3 rounded-full bg-brand-pink px-2 py-0.5 text-[10px] font-bold text-white">MODE PUNCAK</span>
+                    )}
+                    <span className="flex items-center gap-2 text-sm font-bold text-brand-blue">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-gradient text-white">
+                        <ModulIcon ikon={m.ikon} />
+                      </span>
+                      {m.pola.split(' (acuan')[0]}
+                    </span>
+                    <span className="font-display text-lg font-bold text-ink">{m.nama}</span>
+                    <span>
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-ink-muted">Sinyal</span>
+                      <span className="text-sm text-ink">{m.sinyal_pemicu}</span>
+                    </span>
+                    <span>
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-brand-pink">Siapkan</span>
+                      <span className="text-sm font-semibold text-ink">{m.siapkan.join(', ')}</span>
+                    </span>
+                    <span className="mt-auto inline-flex items-center gap-1 text-xs font-semibold text-brand-blue">
+                      Lihat pola <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                    </span>
+                  </button>
+                </Reveal>
+              ))}
+            </div>
+          )}
+          <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+            {[
+              { icon: ListChecks, t: 'Tanggal, daftar, jumlah — bukan proyeksi kasus' },
+              { icon: CalendarCheck, t: 'Dipakai tiap musim, teruji saat pandemi' },
+              { icon: Plug, t: 'Nol input baru: membaca sistem resmi' },
+            ].map((p) => (
+              <div key={p.t} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-blue-50 text-brand-blue">
+                  <p.icon className="h-5 w-5" />
+                </span>
+                <span className="text-sm font-semibold text-ink">{p.t}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* Bukti */}
         <section>
           <Reveal className="mb-5 flex flex-wrap items-end justify-between gap-3">
@@ -158,7 +321,7 @@ export const Beranda: React.FC<BerandaProps> = ({ onReplaySplash, introPlaying =
               Lihat studi kasus →
             </Link>
           </Reveal>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[
               {
                 title: 'Selisih tanggal faskes penuh',
@@ -178,6 +341,18 @@ export const Beranda: React.FC<BerandaProps> = ({ onReplaySplash, introPlaying =
                 sub: 'Antara BWB RIAK dan konversi RS darurat 5 Jul 2021',
                 accent: 'bg-brand-pink',
               },
+              {
+                title: 'Hemat biaya pengadaan (ilustrasi)',
+                value: (
+                  <Angka
+                    nilai={`±${fmtMiliar(biaya.hemat)}`}
+                    status="ILUSTRASI"
+                    sumber={SUMBER_DAMPAK_2021}
+                  />
+                ),
+                sub: `−${Math.round(biaya.persenHemat * 100)}% biaya pengadaan. Estimasi kontrafaktual 900 tabung O₂ + favipiravir 1.000 pasien; bukan klaim jumlah nyawa`,
+                accent: 'bg-transparency-ilustrasi',
+              },
             ].map((s, i) => (
               <Reveal key={s.title} delay={i * 100} className="h-full [&>div]:h-full">
                 <StatTile title={s.title} value={s.value} subtext={s.sub} accentColor={s.accent} />
@@ -190,7 +365,7 @@ export const Beranda: React.FC<BerandaProps> = ({ onReplaySplash, introPlaying =
         <section>
           <Reveal className="mb-5">
             <SectionTag>CARA KERJA</SectionTag>
-            <h2 className="mt-2 font-display text-2xl md:text-3xl font-bold text-ink">Empat modul, satu alur keputusan</h2>
+            <h2 className="mt-2 font-display text-2xl md:text-3xl font-bold text-ink">Empat modul, satu alur keputusan — untuk lima pola</h2>
           </Reveal>
 
           <Reveal>
@@ -272,23 +447,114 @@ export const Beranda: React.FC<BerandaProps> = ({ onReplaySplash, introPlaying =
           </Reveal>
         </section>
 
-        {/* Rumus BWB */}
+        {/* Rumus BWB + contoh keluaran (slide 5) */}
         <Reveal>
-          <section className="flex flex-col items-center justify-between gap-6 rounded-3xl bg-gradient-to-r from-[#0F172A] via-[#1E1B4B] to-[#3B0F33] p-6 text-white shadow-xl md:flex-row md:p-8">
-            <div className="space-y-1.5">
-              <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-300">
-                <Sparkles className="h-3.5 w-3.5" /> Rumus inti
-              </span>
-              <div className="font-mono text-xl md:text-2xl font-extrabold">BWB = Tanggal faskes penuh − Waktu tunggu</div>
-              <p className="max-w-xl text-xs text-white/65">
-                RIAK memberi tenggat, opsi, dan dampak; keputusan ada pada pejabat berwenang.
-              </p>
+          <section className="space-y-6 rounded-3xl bg-gradient-to-r from-[#0F172A] via-[#1E1B4B] to-[#3B0F33] p-6 text-white shadow-xl md:p-8">
+            <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+              <div className="space-y-2">
+                <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-300">
+                  <Sparkles className="h-3.5 w-3.5" /> Rumus inti · Batas Waktu Bertindak
+                </span>
+                <div className="font-mono text-2xl md:text-3xl font-extrabold">
+                  BWB = T<sub className="text-base">habis</sub> − L − S
+                </div>
+                <p className="max-w-xl text-xs text-white/65">
+                  RIAK memberi tenggat, opsi, dan dampak; keputusan ada pada pejabat berwenang.
+                </p>
+              </div>
+              <Link to="/metodologi" className="shrink-0 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-xs font-bold transition hover:bg-white/20">
+                Pelajari metodologi →
+              </Link>
             </div>
-            <Link to="/metodologi" className="shrink-0 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-xs font-bold transition hover:bg-white/20">
-              Pelajari metodologi →
-            </Link>
+            <div className="grid grid-cols-1 gap-3 text-xs md:grid-cols-3">
+              {[
+                ['T_habis', 'tanggal stok habis (skenario P90)'],
+                ['L', 'waktu tunggu jalur pengadaan'],
+                ['S', 'cadangan administrasi (default 3 hari)'],
+              ].map(([k, v]) => (
+                <div key={k} className="rounded-xl border border-white/10 bg-white/5 p-3">
+                  <span className="font-mono text-sm font-extrabold text-cyan-300">{k === 'T_habis' ? <>T<sub>habis</sub></> : k}</span>
+                  <span className="ml-2 text-white/80">= {v}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="rounded-2xl bg-white p-5 text-ink dark:bg-surface">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm font-bold">
+                  Contoh keluaran{' '}
+                  <span className="ml-1 rounded bg-transparency-ilustrasi/15 px-1.5 py-0.5 text-[10px] font-bold text-transparency-ilustrasi">ILUSTRASI</span>
+                </span>
+                <span className="text-sm text-ink-muted">
+                  Stok RL Puskesmas <strong className="text-ink">400 kolf</strong> → habis{' '}
+                  <strong className="text-ink">{fmtTanggal(contoh.tHabis).replace(' 2027', '')}</strong>
+                </span>
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {contoh.jalur.map((j) => (
+                  <div key={j.jalurId} className="rounded-xl border border-line bg-surface-2 p-3">
+                    <div className="text-xs font-bold text-ink-muted">{j.nama}</div>
+                    <div className="mt-1 font-mono text-xl font-extrabold">
+                      <Angka nilai={fmtTanggal(j.bwb).replace(' 2027', '')} status="ILUSTRASI" sumber="Contoh hitung Final Pitch Deck slide 5 & Lampiran A4" />
+                    </div>
+                    <div className="text-xs text-ink-muted">
+                      L {j.L} hr + S 3 hr · per 1 Feb 2027: {j.status && <StatusBadge status={j.status} customLabel={`${j.status === 'AMAN' ? 'Aman' : j.status === 'SIAGA' ? 'Siaga' : 'Terlewat'} · ${j.sisaHari} hari`} />}
+                    </div>
+                  </div>
+                ))}
+                <div className="rounded-xl border border-status-terlewat/30 bg-status-terlewat-bg p-3">
+                  <div className="text-xs font-bold text-ink-muted">T<sub>habis</sub></div>
+                  <div className="mt-1 font-mono text-xl font-extrabold">
+                    <Angka nilai={fmtTanggal(contoh.tHabis).replace(' 2027', '')} status="ILUSTRASI" sumber="Kebutuhan P90 8,5 kolf/hari (ilustrasi)" />
+                  </div>
+                  <div className="text-xs text-ink-muted">stok habis (P90)</div>
+                </div>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-2">
+                  <StatusBadge status="AMAN" customLabel="AMAN > 14 hari" />
+                  <StatusBadge status="SIAGA" customLabel="SIAGA 0–14 hari" />
+                  <StatusBadge status="TERLEWAT" customLabel="TERLEWAT BWB lewat" />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setScenario('dbd');
+                    navigate('/respons');
+                  }}
+                  className="inline-flex items-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-blue/90"
+                >
+                  Coba di RESPONS <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
           </section>
         </Reveal>
+
+        {/* Dampak yang diukur (Lampiran A1–A2) */}
+        <section>
+          <Reveal className="mb-5">
+            <SectionTag>TARGET TERUKUR</SectionTag>
+            <h2 className="mt-2 font-display text-2xl md:text-3xl font-bold text-ink">Dampak yang diukur pada pilot</h2>
+          </Reveal>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { icon: Bell, t: 'Waktu peringatan', v: '≥ 2–4 minggu', s: 'lebih awal dari metode konsumsi' },
+              { icon: PackageX, t: 'Hari kekosongan obat', v: 'turun', s: 'dibanding musim lalu' },
+              { icon: Truck, t: 'Pengadaan darurat', v: 'turun', s: 'dibanding musim lalu' },
+              { icon: CalendarClock, t: 'Persiapan sebelum BWB', v: '≥ 80%', s: 'persiapan dimulai sebelum BWB' },
+            ].map((d, i) => (
+              <Reveal key={d.t} delay={i * 80} className="h-full [&>div]:h-full">
+                <StatTile
+                  title={d.t}
+                  value={<Angka nilai={d.v} status="ASUMSI" sumber="Target pilot (usulan tim), Lampiran A1" />}
+                  subtext={d.s}
+                  statusBadge={<d.icon className="h-4 w-4 text-brand-blue" />}
+                />
+              </Reveal>
+            ))}
+          </div>
+        </section>
 
         {/* Jelajahi lainnya */}
         <section>
@@ -320,7 +586,7 @@ export const Beranda: React.FC<BerandaProps> = ({ onReplaySplash, introPlaying =
 
         {/* Prinsip */}
         <Reveal>
-          <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <section className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
             {PRINSIP.map((p) => (
               <div key={p.label} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-blue-50 text-brand-blue">

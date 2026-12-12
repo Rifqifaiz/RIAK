@@ -156,8 +156,8 @@ export const IlluStudiKasus: React.FC<{ className?: string }> = ({ className }) 
 
 export const IlluMetodologi: React.FC<{ className?: string }> = ({ className }) => (
   <Frame id="metode" className={className} from="#101A33" to="#22163A">
-    <text x="160" y="84" textAnchor="middle" fontFamily="JetBrains Mono" fontWeight="800" fontSize="20" fill="#fff">BWB = T − L</text>
-    <text x="160" y="106" textAnchor="middle" fontFamily="Inter" fontSize="10" fill="#fff" opacity="0.55">tanggal penuh − waktu tunggu</text>
+    <text x="160" y="84" textAnchor="middle" fontFamily="JetBrains Mono" fontWeight="800" fontSize="20" fill="#fff">BWB = T − L − S</text>
+    <text x="160" y="106" textAnchor="middle" fontFamily="Inter" fontSize="10" fill="#fff" opacity="0.55">tanggal habis − waktu tunggu − cadangan</text>
     {['BERSUMBER', 'KALIBRASI', 'ASUMSI'].map((t, i) => (
       <g key={t} transform={`translate(${38 + i * 84} 132)`}>
         <rect width="78" height="20" rx="10" fill="#fff" fillOpacity="0.08" stroke="#fff" strokeOpacity="0.15" />
