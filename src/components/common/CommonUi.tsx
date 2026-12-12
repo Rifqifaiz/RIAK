@@ -2,26 +2,31 @@ import React from 'react';
 
 import logoTerang from '../../assets/riak-logo-light.png';
 import logoGelap from '../../assets/riak-logo-dark.png';
+import logoBaruBiru from '../../assets/riak-logo-baru-biru.png';
+import logoBaruPutih from '../../assets/riak-logo-baru-putih.png';
 
 /**
  * Logo resmi RIAK. Mode terang → versi gradien biru–pink; mode gelap → versi putih.
  * `onDark` memaksa versi putih untuk latar yang selalu gelap (splash, panel login).
  */
-export const Logo: React.FC<{ className?: string; size?: 'sm' | 'md' | 'lg' | 'xl'; onDark?: boolean; tagline?: boolean }> = ({
+export const Logo: React.FC<{ className?: string; size?: 'sm' | 'md' | 'lg' | 'xl'; onDark?: boolean; tagline?: boolean; versiBaru?: boolean }> = ({
   className = '',
   size = 'sm',
   onDark = false,
   tagline = true,
+  versiBaru = false,
 }) => {
   const h = { sm: 'h-8', md: 'h-9', lg: 'h-14', xl: 'h-24 md:h-28' }[size];
+  const terang = versiBaru ? logoBaruBiru : logoTerang;
+  const gelap = versiBaru ? logoBaruPutih : logoGelap;
   return (
     <div className={`flex items-center gap-3 ${className}`}>
       {onDark ? (
-        <img src={logoGelap} alt="RIAK" className={`${h} w-auto select-none`} draggable={false} />
+        <img src={gelap} alt="RIAK" className={`${h} w-auto select-none`} draggable={false} />
       ) : (
         <>
-          <img src={logoTerang} alt="RIAK" className={`${h} w-auto select-none dark:hidden`} draggable={false} />
-          <img src={logoGelap} alt="RIAK" className={`${h} hidden w-auto select-none dark:block`} draggable={false} />
+          <img src={terang} alt="RIAK" className={`${h} w-auto select-none dark:hidden`} draggable={false} />
+          <img src={gelap} alt="RIAK" className={`${h} hidden w-auto select-none dark:block`} draggable={false} />
         </>
       )}
       {tagline && (

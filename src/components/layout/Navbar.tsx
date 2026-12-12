@@ -181,7 +181,7 @@ export const Navbar: React.FC = () => {
     <header className="sticky top-0 z-[1100] w-full border-b border-line/80 bg-surface/85 backdrop-blur-xl shadow-sm">
       <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-2.5">
         <NavLink to="/" className="rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-blue">
-          <Logo />
+          <Logo versiBaru />
         </NavLink>
 
         <nav className="hidden lg:flex items-center gap-1" aria-label="Navigasi utama">
