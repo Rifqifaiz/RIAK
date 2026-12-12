@@ -10,6 +10,7 @@ import {
 import {
   ArrowRight, Activity, Map, ShieldAlert, GraduationCap, Play, Sparkles, Link2, Database, UserCheck, FileCheck2, Check,
 } from 'lucide-react';
+import { TAGLINE, ONE_LINER_AWAL, ONE_LINER_BWB, ONE_LINER_AKHIR, SUB_ONE_LINER } from '../content/brand';
 
 interface BerandaProps {
   onReplaySplash?: () => void;
@@ -113,10 +114,13 @@ export const Beranda: React.FC<BerandaProps> = ({ onReplaySplash, introPlaying =
             <p className="font-display text-xl md:text-2xl font-bold bg-gradient-to-r from-brand-blue via-[#5B2C7A] to-brand-pink bg-clip-text text-transparent dark:from-cyan-300 dark:via-blue-200 dark:to-pink-300">
               Radar Indikasi Awal Kedaruratan
             </p>
-            <p className="mx-auto max-w-2xl text-sm md:text-base leading-relaxed text-ink-muted dark:text-white/75">
-              Menghitung <strong className="font-semibold text-brand-blue dark:text-cyan-300">Batas Waktu Bertindak (BWB)</strong> setiap fasilitas kesehatan,
-              sejak wabah masih di luar negeri.
+            <p className="font-display text-lg md:text-xl font-semibold italic bg-gradient-to-r from-brand-blue via-[#5B2C7A] to-brand-pink bg-clip-text text-transparent dark:from-cyan-300 dark:via-blue-200 dark:to-pink-300">
+              {TAGLINE}
             </p>
+            <p className="mx-auto max-w-2xl text-sm md:text-base leading-relaxed text-ink-muted dark:text-white/75">
+              {ONE_LINER_AWAL} <strong className="font-semibold text-brand-blue dark:text-cyan-300">{ONE_LINER_BWB}</strong>{ONE_LINER_AKHIR}
+            </p>
+            <p className="text-xs text-ink-muted/80 dark:text-white/55">{SUB_ONE_LINER}</p>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3">

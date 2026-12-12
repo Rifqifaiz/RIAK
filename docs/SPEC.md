@@ -12,15 +12,15 @@
 | Hal | Isi |
 |---|---|
 | Nama | **RIAK — Radar Indikasi Awal Kedaruratan** |
-| Tagline | "Lihat riaknya, cegah gelombangnya." |
-| One-liner | Sistem pendukung keputusan yang menghitung **Batas Waktu Bertindak (BWB)** setiap fasilitas kesehatan, sejak wabah masih di luar negeri. |
+| Tagline | "Siaga sepanjang tahun, siap saat pandemi." |
+| One-liner | Sistem pendukung keputusan yang menghitung **Batas Waktu Bertindak (BWB)**: paling lambat kapan faskes, Dinkes, dan industri harus menyiapkan obat, BMHP, vaksin, dan kapasitas sebelum lonjakan penyakit datang. Dipakai tiap musim untuk lima pola lonjakan, teruji saat pandemi. |
 | Kompetisi | The 10th Open Innovation 2026, IMERI FKUI. Sub-tema *Pandemic Preparedness*. Grand Final 12–13 Desember 2026. |
 | Pengguna | Gugus tugas pandemi, Dinas Kesehatan provinsi/kab/kota, direktur & manajemen RS, instalasi farmasi (IFK/IFRS), Balai Kekarantinaan Kesehatan. **Bukan publik.** |
 | Keluaran utama | Tanggal paling lambat sebuah persiapan harus dimulai agar selesai sebelum faskes penuh: `BWB = Tanggal faskes penuh − Waktu tunggu persiapan − Cadangan aman` |
-| Wilayah prototipe | 13 kabupaten/kota Jabodetabek; penyakit pernapasan dengan parameter COVID-19 (Delta) sebagai acuan |
+| Wilayah prototipe | 5 pola lonjakan (DBD, ISPA, leptospirosis & diare/banjir, campak & difteri/KLB imunisasi, pandemi); pandemi = mode puncak; uji retrospektif Delta DKI 2021 (13 kab/kota Jabodetabek) |
 | Bukti kelayakan | Uji retrospektif DKI Jakarta 2021 (bagian 9): BWB tambah tempat tidur 11–20 Juni 2021, 15–24 hari sebelum konversi RS darurat dimulai (5 Juli 2021) |
 | Bentuk website | Aplikasi web statis (tanpa backend, tanpa login, tanpa data pribadi), bisa dibuka dari tautan/QR di pitch deck |
-| TRL | Sekarang TRL 3 → target TRL 3–4 untuk Grand Final |
+| TRL | TKT 3 (rumus BWB + modul pandemi); modul lain TKT 2 |
 
 ---
 

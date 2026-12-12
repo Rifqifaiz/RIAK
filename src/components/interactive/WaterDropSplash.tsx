@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Logo } from '../common/CommonUi';
+import { TAGLINE } from '../../content/brand';
 
 interface WaterDropSplashProps {
   onComplete: () => void;
@@ -221,7 +222,7 @@ export const WaterDropSplash: React.FC<WaterDropSplashProps> = ({ onComplete, gr
 
         {greeting && <p className="mb-1 text-sm font-semibold text-white/80">{greeting}</p>}
         <p className="font-display text-lg md:text-xl font-light text-cyan-100/90 italic mb-8 max-w-md">
-          "Lihat riaknya, cegah gelombangnya."
+          "{TAGLINE}"
         </p>
 
         <button

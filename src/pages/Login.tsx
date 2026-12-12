@@ -3,14 +3,15 @@ import { Eye, EyeOff, LogIn, Sparkles, ShieldCheck, Globe2, Timer, Sun, Moon, In
 import { useAuth, DEMO_ACCOUNT, isDemoCredential } from '../components/common/auth';
 import { useTheme } from '../components/common/theme';
 import { Logo } from '../components/common/CommonUi';
+import { TAGLINE_BARIS } from '../content/brand';
 
 interface LoginProps {
   onSuccess: () => void;
 }
 
 const POIN = [
-  { icon: Globe2, text: 'Pantau wabah sejak masih di luar negeri' },
-  { icon: Timer, text: 'Hitung Batas Waktu Bertindak tiap faskes' },
+  { icon: Globe2, text: 'Siaga lima pola lonjakan sepanjang tahun' },
+  { icon: Timer, text: 'Hitung Batas Waktu Bertindak obat, BMHP & kapasitas' },
   { icon: ShieldCheck, text: 'Keputusan tetap pada pejabat berwenang' },
 ];
 
@@ -77,9 +78,9 @@ export const Login: React.FC<LoginProps> = ({ onSuccess }) => {
 
           <div className="relative space-y-6">
             <h1 className="font-display text-4xl font-extrabold leading-tight tracking-tight">
-              Lihat riaknya,
+              {TAGLINE_BARIS[0]}
               <br />
-              <span className="bg-gradient-to-r from-cyan-300 to-pink-300 bg-clip-text text-transparent">cegah gelombangnya.</span>
+              <span className="bg-gradient-to-r from-cyan-300 to-pink-300 bg-clip-text text-transparent">{TAGLINE_BARIS[1]}</span>
             </h1>
             <ul className="space-y-3">
               {POIN.map((p) => (

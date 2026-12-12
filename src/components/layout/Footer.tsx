@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '../common/CommonUi';
+import { ONE_LINER, TAGLINE } from '../../content/brand';
 
 export const Footer: React.FC = () => {
   return (
@@ -8,9 +9,10 @@ export const Footer: React.FC = () => {
       <div className="mx-auto max-w-[1200px] px-4">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           <div className="md:col-span-2">
-            <h3 className="mb-3"><Logo size="md" tagline={false} /><span className="sr-only">RIAK</span></h3>
+            <h3 className="mb-1"><Logo size="md" tagline={false} /><span className="sr-only">RIAK</span></h3>
+            <p className="mb-3 text-sm font-display font-semibold italic text-brand-pink">{TAGLINE}</p>
             <p className="text-xs text-ink-muted leading-relaxed max-w-md">
-              Radar Indikasi Awal Kedaruratan — Sistem pendukung keputusan yang menghitung Batas Waktu Bertindak (BWB) setiap fasilitas kesehatan, sejak wabah masih di luar negeri.
+              Radar Indikasi Awal Kedaruratan — {ONE_LINER}
             </p>
             <div className="mt-4 text-xs font-medium text-ink">
               The 10th Open Innovation 2026 · IMERI FKUI
