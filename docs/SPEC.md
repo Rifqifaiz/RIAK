@@ -535,3 +535,40 @@ Narasi wajib: "Dengan data sampai 10 Juni, proyeksi ICU penuh (22–25 Juni) ber
 
 ## 16. Referensi utama (tampilkan di Metodologi)
 AHRQ – Northeastern Hospital Surge Capacity Planning Model · BPS (2024) Statistik Komuter Jabodetabek 2023 · BPS kunjungan wisman menurut pintu masuk · Bushmaker dkk. (2023) Emerg Infect Dis 29(5) · CNN Indonesia (6 Juli 2021) · INACOVID (Eri Airlangga, MIT) · Kemenkes (5 Juli 2021; 1 Oktober 2025; 3 September 2026) · Klamser dkk. (2024) PLOS Comput Biol 20(1) · Liu & Rocklöv (2021) J Travel Med · Morris dkk. (2021) eLife 10 · Pemprov DKI siaran pers PPID (31 Mei, 14 & 23 Juni 2021) · Permenkes 1/2026 · PP 28/2024 · Safavi dkk. (2021) Disaster Med Public Health Prep · Setkab (12 Juli 2021) · Soegiantoro dkk. (2022) JMKI 10(1) · The Jakarta Post/Reuters (14 Juli 2021) · UU 17/2023 · UU 27/2022 · VOI (2021) · Weissman dkk. (2020) Ann Intern Med 173(1) · WHO EIOS 2.0 (13 Oktober 2025) · WHO ESFT v4.1 & Adaptt · WHO AFRO (2021) · Wu dkk. (2022) JAMA Netw Open · Zakianis dkk. (2021) One Health 13.
+
+---
+
+## 17. Grand Final (Des 2026): lima pola, BWB obat & BMHP, satu radar
+
+**Sumber:** RIAK Dokumen Induk Final & RIAK Final Pitch Deck (12 Des 2026). Catatan tafsiran ada di `docs/CHANGELOG-GRANDFINAL.md`.
+
+### 17.1 Identitas
+- Tagline: "Siaga sepanjang tahun, siap saat pandemi." · one-liner & sub-one-liner di `src/content/brand.ts` (satu-satunya sumber teks identitas).
+
+### 17.2 Lima pola + Disease X
+- Data modul: `public/data/disease_modules.json` (BERSUMBER, 5 modul: `dbd`, `ispa`, `lepto-banjir`, `campak-klb`, `covid-delta`).
+- Store skenario global `src/store/scenario.ts` (localStorage `riak-skenario-v1`): skenario, tanggal simulasi, cadangan administrasi S (0–14 hari, bawaan 3), dan penimpaan L per jalur.
+- Menu skenario berkelompok: "Siaga sepanjang tahun" (4 pola) · "Mode puncak · Pandemi" (Delta 2021, Disease X FIKTIF).
+- Halaman `/pola` (Lima Pola). RADAR, RESPONS, Peta Riak, Simulator, Latihan membaca store.
+
+### 17.3 Rumus operasional
+`BWB = T_habis − L − S` (`src/engine/bwbObat.ts`). T_habis = hari pertama kebutuhan kumulatif P90 > stok + barang masuk. Status per jalur: sisa > 14 hari AMAN, 0–14 SIAGA, < 0 TERLEWAT.
+Rantai kebutuhan: `Kebutuhan(t) = Kasus(t) × Proporsi × Jumlah per pasien × Lama pemakaian`, dipecah per kelompok rentan → bentuk sediaan.
+Versi industri: `BWB Produksi = T_habis pasar wilayah − (L produksi + L distribusi) − S`.
+Tabel RS mode pandemi tetap memakai `calculateBwb(..., '2021-06-10', 0)` (S = 0, sama dengan uji retrospektif 2021).
+
+### 17.4 RESPONS
+Toggle "Faskes primer · obat & BMHP" | "RS · kapasitas pandemi" (bawaan mengikuti skenario). Faskes primer memakai `public/data/demo_paket_kebutuhan.json` (ILUSTRASI): tabel BWB per jalur, Paket Kebutuhan per Kejadian (P50–P90, 30 hari), visibilitas stok lintas faskes, penjelasan templat (bukan LLM), garis waktu per item. Angka penerimaan deck: Infus RL 400 kolf, 8,5 kolf/hari → T_habis 20 Mar 2027, reguler 15 Feb (SIAGA), darurat 15 Mar (AMAN); S = 0 → 18 Feb & 18 Mar.
+
+### 17.5 Halaman lain
+Studi Kasus: panel "Tanpa RIAK vs Dengan RIAK" (`src/engine/dampak2021.ts`, ILUSTRASI). Metodologi: rumus, asal-usul teoretis, tabel jalur (tersambung ke RESPONS), mesin 4 lapis, model card, TKT, arsitektur data A–H, peta kemampuan, daftar pustaka. Tentang: jabatan tim, validasi lapangan, tujuan & target, peta jalan pilot, keberlanjutan (harga = hipotesis; angka keuangan mengikuti Final Pitch Deck slide 11–12), tabel etika.
+
+### 17.6 Mutasi stok antarfaskes (jalur ketiga)
+Saat jalur reguler DAN darurat faskes X lewat tenggat, RIAK mengusulkan mutasi dari faskes tetangga Y yang punya kelebihan stok tanpa membahayakan dirinya. Usulan untuk apoteker penanggung jawab dan Sudin/Dinkes, bukan perintah.
+- `BWB_mutasi = T_habis − L_mutasi − S` (L_mutasi 1 hari, ILUSTRASI).
+- Kelebihan Y = stok − kebutuhan P90 s.d. pengadaan reguler Y tiba (hari ini + S + L_reguler) − cadangan donor (7 hari × rata-rata kebutuhan, ASUMSI); dibulatkan ke bawah, minimal 0. Y yang jalur reguler/daruratnya sendiri TERLEWAT tidak boleh memberi.
+- Kekurangan jembatan X = kebutuhan P90 s.d. pasokan darurat tiba (hari ini + S + L_darurat) − stok X; dibulatkan ke atas.
+- Urutan pemberi: status reguler AMAN dulu, kelebihan terbesar, jarak terdekat (haversine); maksimal 3 pemberi; jumlah tidak pernah melebihi kelebihan.
+- Pagar pengaman: pemberi tidak ikut terancam; hanya setelah reguler & darurat lewat; cek sumber dana (Program/BLUD/APBD) & lintas Sudin; RIAK hanya mengusulkan & membuat draf nota.
+- Kode: `src/engine/mutasi.ts` (murni, tes `mutasi.test.ts`), adaptor data `src/engine/mutasiPaket.ts`, tampilan `src/components/respons/UsulanMutasi.tsx`. Simulasi banjir (FIKTIF): kasus lepto-banjir ×3 selama 21 hari di faskes terpilih (RESPONS & inject Latihan).
+- Angka penerimaan: B stok 40 → T_habis 5 Feb 2027, reguler 3 Jan & darurat 31 Jan TERLEWAT, mutasi 1 Feb SIAGA; kekurangan 11 kolf; A kelebihan 51 kolf → usulan A → B 11 kolf; A setelah memberi: T_habis 18 Mar, BWB reguler 13 Feb (SIAGA).
