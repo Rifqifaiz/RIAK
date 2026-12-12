@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, GitBranch, Factory, Route, RotateCcw } from 'lucide-react';
+import { BookOpen, GitBranch, Factory, Route, RotateCcw, ArrowRightLeft } from 'lucide-react';
 import { GradientCard } from '../common/CommonUi';
 import { Angka } from '../common/Angka';
 import { useDemoPaket } from '../../data/useModules';
@@ -201,6 +201,69 @@ export const TabelJalur: React.FC = () => {
       </div>
       <p className="mt-3 text-[11px] leading-relaxed text-ink-muted">
         Tabel waktu tunggu per jalur = jawaban temuan lapangan #4; diisi dari data kirim klien industri (G).
+      </p>
+    </GradientCard>
+  );
+};
+
+/** Jalur ketiga: mutasi antarfaskes (BAGIAN B). */
+export const JalurMutasi: React.FC = () => {
+  const data = useDemoPaket();
+  const cadangan = data?.cadangan_donor_hari ?? 7;
+  return (
+    <GradientCard hoverEffect={false}>
+      <div className="mb-3 flex items-center gap-2 text-sm font-bold text-brand-blue">
+        <ArrowRightLeft className="h-4 w-4" />
+        <h3>Jalur ketiga: mutasi antarfaskes</h3>
+      </div>
+      <p className="mb-4 max-w-3xl text-xs leading-relaxed text-ink">
+        Bila jalur reguler dan darurat sebuah faskes sudah lewat tenggat, RIAK mencari faskes tetangga yang punya kelebihan stok tanpa
+        membahayakan dirinya sendiri, lalu mengusulkan jumlah yang dikirim. Mutasi diperlakukan sebagai jalur pengadaan biasa.
+      </p>
+      <div className="grid grid-cols-1 gap-3 text-xs lg:grid-cols-3">
+        <div className="rounded-xl border border-line bg-surface-2 p-3">
+          <span className="font-bold text-ink">Kelebihan pemberi (Y)</span>
+          <p className="mt-1.5 font-mono text-[11px] font-semibold text-ink">
+            Stok<sub>Y</sub> − Σ Kebutuhan<sub>P90,Y</sub>(hari ini → hari ini + S + L<sub>reguler</sub>) − {' '}
+            <Angka nilai={cadangan} status={data?.cadangan_donor_status ?? 'ASUMSI'} sumber={data?.cadangan_donor_sumber ?? 'Usulan tim'} /> × rata-rata
+            kebutuhan harian
+          </p>
+          <p className="mt-1 text-ink-muted">Dibulatkan ke bawah; bila &lt; 0 → bukan calon pemberi.</p>
+        </div>
+        <div className="rounded-xl border border-line bg-surface-2 p-3">
+          <span className="font-bold text-ink">Kekurangan jembatan penerima (X)</span>
+          <p className="mt-1.5 font-mono text-[11px] font-semibold text-ink">
+            Σ Kebutuhan<sub>P90,X</sub>(hari ini → hari ini + S + L<sub>darurat</sub>) − Stok<sub>X</sub>
+          </p>
+          <p className="mt-1 text-ink-muted">Dibulatkan ke atas; minimal 0.</p>
+        </div>
+        <div className="rounded-xl border border-line bg-surface-2 p-3">
+          <span className="font-bold text-ink">Tenggat mutasi</span>
+          <p className="mt-1.5 font-mono text-[11px] font-semibold text-ink">
+            BWB<sub>mutasi</sub> = T<sub>habis</sub> − L<sub>mutasi</sub> − S
+          </p>
+          <p className="mt-1 text-ink-muted">
+            Urutan pemberi: status reguler AMAN dulu, lalu kelebihan terbesar, lalu jarak terdekat; maksimal 3 pemberi.
+          </p>
+        </div>
+      </div>
+      <h4 className="mb-2 mt-5 text-sm font-bold text-ink">4 pagar pengaman</h4>
+      <ol className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+        {[
+          `Pemberi tidak boleh ikut terancam: menyisakan kebutuhan sampai pengadaan regulernya tiba + cadangan ${cadangan} hari.`,
+          'Mutasi hanya diusulkan setelah jalur reguler dan darurat penerima lewat tenggat.',
+          'Kepemilikan sumber dana obat (Program/BLUD/APBD) dicek dulu; lintas Sudin perlu persetujuan dinas.',
+          'RIAK hanya mengusulkan dan membuat draf nota; pengiriman dan persetujuan tetap lewat prosedur dinas.',
+        ].map((t, i) => (
+          <li key={t} className="flex gap-2 rounded-xl border border-line bg-surface p-3">
+            <span className="font-mono font-bold text-brand-blue">{i + 1}</span>
+            <span className="text-ink">{t}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-3 text-[11px] leading-relaxed text-ink-muted">
+        Rencana pengembangan: prioritas pemberi berdasarkan tanggal kedaluwarsa per batch (data batch SMILE/SSL) agar stok yang mendekati ED
+        dipakai lebih dulu dan obat kedaluwarsa berkurang.
       </p>
     </GradientCard>
   );

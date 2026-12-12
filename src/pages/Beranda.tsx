@@ -52,7 +52,7 @@ const STEPS = [
     name: 'RESPONS',
     phase: 'Semua fase',
     question: 'Apa yang disiapkan, di mana, sampai kapan?',
-    features: ['BWB obat & BMHP per jalur', 'Paket Kebutuhan per Kejadian', 'Hitung mundur TT/ICU/O₂ per RS (pandemi)', 'Visibilitas stok lintas faskes'],
+    features: ['BWB obat & BMHP per jalur', 'Paket Kebutuhan per Kejadian', 'Hitung mundur TT/ICU/O₂ per RS (pandemi)', 'Visibilitas stok lintas faskes', 'Usulan mutasi stok antarfaskes'],
     to: '/respons',
     icon: ShieldAlert,
     Illu: IlluRespons,

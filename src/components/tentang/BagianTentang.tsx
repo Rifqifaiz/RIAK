@@ -64,7 +64,7 @@ export const TEMUAN: Temuan[] = [
   { temuan: 'Yang disiapkan ≠ yang dipakai', dari: 'Makara', jawaban: 'Paket Kebutuhan per Kejadian', ke: '/respons' },
   { temuan: 'Waktu tunggu beda per jalur', dari: 'Makara, Tebet', jawaban: 'Tabel waktu tunggu per jalur', ke: '/metodologi' },
   { temuan: 'Input masih spreadsheet', dari: 'Tebet', jawaban: 'Nol input baru', ke: '/metodologi' },
-  { temuan: 'Stok antarwilayah tak terlihat', dari: 'Dir. Kesejahteraan', jawaban: 'Visibilitas lintas faskes', ke: '/respons' },
+  { temuan: 'Stok antarwilayah tak terlihat', dari: 'Dir. Kesejahteraan', jawaban: 'Visibilitas lintas faskes + usulan mutasi stok', ke: '/respons' },
   { temuan: 'Tiap penyakit beda pola', dari: 'Epidemiolog', jawaban: 'Model per penyakit + proksi', ke: '/pola' },
 ];
 
@@ -229,6 +229,7 @@ export const ETIKA: [string, string, string, string][] = [
   ['Operasional platform', 'PSE lingkup privat', 'Wajib diurus', 'Pendaftaran PSE sebelum layanan komersial berjalan'],
   ['Etik penelitian', 'Komite etik FKUI', 'Diajukan', 'Diajukan sejak Fase 0 (persetujuan atau pengecualian data agregat)'],
   ['Komunikasi risiko', '—', 'Dijaga', 'BWB alat kerja internal, tidak diumumkan publik agar tak memicu panic buying; keputusan tetap pada pejabat'],
+  ['Mutasi antarfaskes', '—', 'Dijaga', 'Hanya usulan; persetujuan Sudin/Dinkes; cek sumber dana obat; tidak memindahkan stok otomatis'],
   ['Etika proksi', '—', 'Dijaga', 'Proksi hanya tingkat wilayah; tidak pernah menyasar individu atau kelompok orang; selalu diberi label'],
 ];
 

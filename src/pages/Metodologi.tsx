@@ -3,7 +3,7 @@ import { fetchCsv, normalizeLeadTimes } from '../data/loader';
 import { LeadTime } from '../types';
 import { SectionTag, GradientCard } from '../components/common/CommonUi';
 import { Angka } from '../components/common/Angka';
-import { KartuRumus, AsalRumus, TabelJalur } from '../components/metodologi/DasarRumus';
+import { KartuRumus, AsalRumus, TabelJalur, JalurMutasi } from '../components/metodologi/DasarRumus';
 import { MesinModel, TktBukti, ArsitekturData, PetaKemampuan, DaftarPustaka } from '../components/metodologi/ArsitekturModel';
 
 export const Metodologi: React.FC = () => {
@@ -34,6 +34,7 @@ export const Metodologi: React.FC = () => {
       <KartuRumus />
       <AsalRumus />
       <TabelJalur />
+      <JalurMutasi />
 
       {/* Editable Lead Times Table */}
       <GradientCard hoverEffect={false}>
