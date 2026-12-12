@@ -2,18 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   Activity, Map, ShieldAlert, Sliders, LineChart, GraduationCap, BookOpen, Users,
-  ChevronDown, Menu, X, Settings2, Sun, Moon, LogOut, LucideIcon,
+  ChevronDown, Menu, X, Settings2, Sun, Moon, LogOut, LucideIcon, Layers,
 } from 'lucide-react';
+import { useScenario, SKENARIO, cariSkenario } from '../../store/scenario';
+import { ModulIcon } from '../common/ModulIcon';
+import { fmtTanggal } from '../../engine/bwbObat';
 import { Logo } from '../common/CommonUi';
 import { useTheme } from '../common/theme';
 import { useAuth } from '../common/auth';
-
-interface NavbarProps {
-  currentScenario: string;
-  onScenarioChange: (scenario: string) => void;
-  simulationDate: string;
-  onDateChange: (date: string) => void;
-}
 
 interface NavItem {
   label: string;
@@ -31,7 +27,8 @@ const GROUPS: NavGroup[] = [
   {
     label: 'Pantau',
     items: [
-      { label: 'RADAR', to: '/radar', desc: 'Wabah di luar negeri & perkiraan kedatangan', icon: Activity, tag: 'Fase −1' },
+      { label: 'RADAR', to: '/radar', desc: 'Sinyal lonjakan & wabah luar negeri', icon: Activity, tag: 'Semua pola' },
+      { label: 'Lima Pola', to: '/pola', desc: 'DBD, ISPA, banjir, campak, pandemi: sinyal & sediaan', icon: Layers, tag: 'Sepanjang tahun' },
       { label: 'Peta Riak', to: '/peta', desc: 'Penyebaran di 13 kab/kota Jabodetabek', icon: Map, tag: 'Fase 0–2' },
     ],
   },
@@ -52,16 +49,21 @@ const GROUPS: NavGroup[] = [
   },
 ];
 
-const SCENARIOS: Record<string, string> = {
-  'covid-delta': 'COVID-19 Delta (Acuan)',
-  'disease-x-sedang': 'Disease X (FIKTIF)',
-};
-
-const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-const fmtTanggal = (iso: string) => {
-  const [y, m, d] = iso.split('-').map(Number);
-  return y && m && d ? `${d} ${BULAN[m - 1]} ${y}` : iso;
-};
+/** Pilihan skenario berkelompok: siaga sepanjang tahun & mode puncak pandemi. */
+const OpsiSkenario: React.FC = () => (
+  <>
+    <optgroup label="Siaga sepanjang tahun">
+      {SKENARIO.filter((s) => s.grup === 'SEPANJANG_TAHUN').map((s) => (
+        <option key={s.id} value={s.id}>{s.label}</option>
+      ))}
+    </optgroup>
+    <optgroup label="Mode puncak · Pandemi">
+      {SKENARIO.filter((s) => s.grup === 'MODE_PUNCAK').map((s) => (
+        <option key={s.id} value={s.id}>{s.label}</option>
+      ))}
+    </optgroup>
+  </>
+);
 
 /** Menutup panel saat klik di luar atau tekan Esc. */
 function useDismiss(open: boolean, close: () => void) {
@@ -145,7 +147,11 @@ const DropdownGroup: React.FC<{ group: NavGroup; open: boolean; setOpen: (v: boo
   );
 };
 
-export const Navbar: React.FC<NavbarProps> = ({ currentScenario, onScenarioChange, simulationDate, onDateChange }) => {
+export const Navbar: React.FC = () => {
+  const { scenarioId: currentScenario, simulationDate, cadanganS, setScenario, setDate, setCadanganS } = useScenario();
+  const skenario = cariSkenario(currentScenario);
+  const onScenarioChange = (id: string) => setScenario(id as typeof currentScenario);
+  const onDateChange = (iso: string) => iso && setDate(iso);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -200,21 +206,20 @@ export const Navbar: React.FC<NavbarProps> = ({ currentScenario, onScenarioChang
               className="hidden sm:inline-flex items-center gap-2 rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs font-semibold text-ink hover:border-brand-blue/40"
             >
               <Settings2 className="h-3.5 w-3.5 text-brand-blue" />
-              <span className="max-w-[9rem] truncate">{SCENARIOS[currentScenario]?.split(' (')[0]}</span>
+              <ModulIcon ikon={skenario.ikon} className="h-3.5 w-3.5 text-brand-pink" />
+              <span className="max-w-[9rem] truncate">{skenario.pendek}</span>
               <span className="font-mono text-ink-muted">{fmtTanggal(simulationDate)}</span>
             </button>
             {settingsOpen && (
               <div className="dropdown-enter absolute right-0 top-full z-50 mt-2 w-72 space-y-3 rounded-2xl border border-line bg-surface p-4 shadow-elevated">
                 <label className="block text-xs font-semibold text-ink-muted">
-                  Skenario patogen
+                  Skenario (pola lonjakan)
                   <select
                     value={currentScenario}
                     onChange={(e) => onScenarioChange(e.target.value)}
                     className="mt-1 w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-sm font-semibold text-ink focus:border-brand-blue focus:outline-none"
                   >
-                    {Object.entries(SCENARIOS).map(([v, l]) => (
-                      <option key={v} value={v}>{l}</option>
-                    ))}
+                    <OpsiSkenario />
                   </select>
                 </label>
                 <label className="block text-xs font-semibold text-ink-muted">
@@ -225,6 +230,20 @@ export const Navbar: React.FC<NavbarProps> = ({ currentScenario, onScenarioChang
                     onChange={(e) => onDateChange(e.target.value)}
                     className="mt-1 w-full rounded-xl border border-line bg-surface-2 px-3 py-2 font-mono text-sm font-bold text-ink focus:border-brand-blue focus:outline-none"
                   />
+                </label>
+                <label className="block text-xs font-semibold text-ink-muted">
+                  Cadangan administrasi S (hari)
+                  <input
+                    type="number"
+                    min={0}
+                    max={14}
+                    value={cadanganS}
+                    onChange={(e) => setCadanganS(Number(e.target.value))}
+                    className="mt-1 w-full rounded-xl border border-line bg-surface-2 px-3 py-2 font-mono text-sm font-bold text-ink focus:border-brand-blue focus:outline-none"
+                  />
+                  <span className="mt-1 block text-[11px] font-normal text-ink-muted/80">
+                    BWB = T<sub>habis</sub> − L − S. Default 3 hari; tabel RS 2021 memakai S = 0.
+                  </span>
                 </label>
               </div>
             )}
@@ -323,11 +342,9 @@ export const Navbar: React.FC<NavbarProps> = ({ currentScenario, onScenarioChang
               value={currentScenario}
               onChange={(e) => onScenarioChange(e.target.value)}
               className="rounded-xl border border-line bg-surface-2 px-2 py-2 text-xs font-semibold"
-              aria-label="Pilih skenario patogen"
+              aria-label="Pilih skenario pola lonjakan"
             >
-              {Object.entries(SCENARIOS).map(([v, l]) => (
-                <option key={v} value={v}>{l}</option>
-              ))}
+              <OpsiSkenario />
             </select>
             <input
               type="date"
@@ -336,6 +353,17 @@ export const Navbar: React.FC<NavbarProps> = ({ currentScenario, onScenarioChang
               className="rounded-xl border border-line bg-surface-2 px-2 py-2 font-mono text-xs"
               aria-label="Tanggal simulasi"
             />
+            <label className="col-span-2 flex items-center justify-between gap-2 rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs font-semibold text-ink-muted">
+              Cadangan administrasi S (hari)
+              <input
+                type="number"
+                min={0}
+                max={14}
+                value={cadanganS}
+                onChange={(e) => setCadanganS(Number(e.target.value))}
+                className="w-16 rounded-lg border border-line bg-surface px-2 py-1 font-mono text-xs text-ink"
+              />
+            </label>
           </div>
         </div>
       )}

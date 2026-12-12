@@ -18,13 +18,12 @@ import { Simulator } from './pages/Simulator';
 import { Latihan } from './pages/Latihan';
 import { Metodologi } from './pages/Metodologi';
 import { Tentang } from './pages/Tentang';
+import { PolaPenyakit } from './pages/PolaPenyakit';
 
 type Splash = null | 'login' | 'replay';
 
 export const App: React.FC = () => {
   const user = useAuth((s) => s.user);
-  const [currentScenario, setCurrentScenario] = useState<string>('covid-delta');
-  const [simulationDate, setSimulationDate] = useState<string>('2021-06-10');
   const [splash, setSplash] = useState<Splash>(null);
   // Setelah login, isi aplikasi baru dipasang saat animasi riak mulai memudar,
   // supaya tetes air & riak tidak tersendat oleh pemuatan halaman (globe, peta, dll.).
@@ -64,12 +63,7 @@ export const App: React.FC = () => {
 
       {!holdContent && (
       <div className="relative z-10 flex min-h-screen flex-col bg-transparent text-ink selection:bg-brand-pink-50 selection:text-brand-pink font-body">
-        <Navbar
-          currentScenario={currentScenario}
-          onScenarioChange={setCurrentScenario}
-          simulationDate={simulationDate}
-          onDateChange={setSimulationDate}
-        />
+        <Navbar />
         <Banner />
 
         <main className="flex-1">
@@ -78,6 +72,7 @@ export const App: React.FC = () => {
             <Route path="/respons" element={<Respons />} />
             <Route path="/studi-kasus-2021" element={<StudiKasus />} />
             <Route path="/radar" element={<Radar />} />
+            <Route path="/pola" element={<PolaPenyakit />} />
             <Route path="/peta" element={<PetaRiak />} />
             <Route path="/simulator" element={<Simulator />} />
             <Route path="/latihan" element={<Latihan />} />
