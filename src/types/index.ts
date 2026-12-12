@@ -112,3 +112,113 @@ export interface BwbItemResult {
   adaData: boolean;
 }
 
+
+/* ------------------------------------------------------------------ */
+/* Revisi Grand Final (12 Des 2026): lima pola & paket kebutuhan       */
+/* ------------------------------------------------------------------ */
+
+export type ModulId = 'dbd' | 'ispa' | 'lepto-banjir' | 'campak-klb' | 'covid-delta';
+export type SkenarioId = ModulId | 'disease-x-sedang';
+
+export interface StatistikModul {
+  nilai: string;
+  label: string;
+  sumber: string;
+  status: 'BERSUMBER';
+}
+
+export interface DiseaseModule {
+  id: ModulId;
+  nama: string;
+  nama_pendek: string;
+  pola: string;
+  kelompok_menu: 'SEPANJANG_TAHUN' | 'MODE_PUNCAK';
+  ikon: string;
+  penggerak: string;
+  sinyal_pemicu: string;
+  jeda_sinyal: string;
+  yang_berpindah: string;
+  data_utama: string;
+  proksi: { nama: string; status: 'RANCANGAN'; catatan: string };
+  siapkan: string[];
+  kelompok_rentan: { kelompok: string; sediaan: string[]; catatan?: string }[];
+  model: { nama: string; rujukan: string[]; alasan: string };
+  tkt: { nilai: number; dasar: string };
+  status_bukti: string;
+  statistik: StatistikModul[];
+  pemetaan_data: { A_sinyal: string; BD_pemicu_rentan: string; E_stok_konsumsi: string; F_kapasitas: string | null };
+  umpan_sinyal: string[];
+  industri: { kategori: string; calon_pembeli: string };
+  perluasan?: string;
+  tanggal_simulasi_default: string;
+  catatan_pola: string;
+}
+
+export interface LatarBelakangAngka {
+  modul?: ModulId;
+  nilai: string;
+  label: string;
+  sumber: string;
+  status: 'BERSUMBER';
+}
+
+export interface DiseaseModulesFile {
+  status: 'BERSUMBER';
+  sumber: string;
+  modul: DiseaseModule[];
+  latar_belakang: {
+    setiap_tahun: LatarBelakangAngka[];
+    saat_pandemi: LatarBelakangAngka[];
+    akar_masalah: string[];
+    pertanyaan_kunci: string;
+  };
+}
+
+export type FaskesDemoId = 'A' | 'B' | 'C';
+export type SumberDana = 'PROGRAM' | 'BLUD' | 'APBD';
+
+export interface FaskesDemo {
+  id: FaskesDemoId;
+  nama: string;
+  jenis: string;
+  lat: number;
+  lon: number;
+  wilayah_sudin: string;
+}
+
+export interface JalurPengadaanDemo {
+  id: string;
+  nama: string;
+  L_hari: number;
+  status: TransparencyStatus;
+  sumber: string;
+}
+
+export interface ItemDemo {
+  id: string;
+  nama: string;
+  satuan: string;
+  modul: ModulId;
+  kelompok: string;
+  bentuk_sediaan: string;
+  kode_kfa: string | null;
+  proporsi: number;
+  jumlah_per_pasien_per_hari: number;
+  lama_hari: number;
+  stok_per_faskes: Record<FaskesDemoId, number>;
+  sumber_dana: Record<FaskesDemoId, SumberDana>;
+  tanggal_kedaluwarsa: Record<FaskesDemoId, string | null>;
+}
+
+export interface DemoPaketFile {
+  status: 'ILUSTRASI';
+  catatan: string;
+  tanggal_mulai: string;
+  horizon_hari: number;
+  S_default_hari: number;
+  cadangan_donor_hari?: number;
+  jalur_pengadaan: JalurPengadaanDemo[];
+  faskes: FaskesDemo[];
+  kasus_harian: Partial<Record<ModulId, Record<FaskesDemoId, { p50: number[]; p90: number[] }>>>;
+  item: ItemDemo[];
+}

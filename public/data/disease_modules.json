@@ -1,0 +1,532 @@
+{
+  "status": "BERSUMBER",
+  "sumber": "RIAK Final Pitch Deck (slide 2, 5, 7, 9; Lampiran A5–A7) & Dokumen Induk Final bagian 2–5 (12 Des 2026)",
+  "modul": [
+    {
+      "id": "dbd",
+      "nama": "DBD",
+      "nama_pendek": "DBD",
+      "pola": "Nyamuk (Vektor)",
+      "kelompok_menu": "SEPANJANG_TAHUN",
+      "ikon": "Bug",
+      "penggerak": "Curah hujan, suhu, dan ENSO (El Niño/La Niña)",
+      "sinyal_pemicu": "Curah hujan, suhu, ENSO",
+      "jeda_sinyal": "Beberapa minggu dari hujan ke kasus; prakiraan iklim memberi peringatan hingga 16 minggu (Hii dkk. 2012)",
+      "yang_berpindah": "Virus dibawa komuter ke wilayah yang nyamuknya sedang banyak",
+      "data_utama": "SKDR suspek dengue + BMKG + komuter BPS",
+      "proksi": {
+        "nama": "Kepadatan permukiman dari lampu malam (VIIRS)",
+        "status": "RANCANGAN",
+        "catatan": "dipakai bila sumber utama & cadangan kosong; diuji di Fase 0"
+      },
+      "siapkan": [
+        "Infus RL/NaCl",
+        "Parasetamol",
+        "Tes cepat NS1",
+        "TT anak"
+      ],
+      "kelompok_rentan": [
+        {
+          "kelompok": "Anak 5–14 th",
+          "sediaan": [
+            "Parasetamol sirup",
+            "Infus dosis anak",
+            "NS1",
+            "TT anak"
+          ],
+          "catatan": "paling rentan meninggal"
+        },
+        {
+          "kelompok": "Dewasa",
+          "sediaan": [
+            "Parasetamol tablet",
+            "Infus RL/NaCl",
+            "NS1"
+          ]
+        }
+      ],
+      "model": {
+        "nama": "DLNM: regresi count dengan jeda iklim non-linear, dikalibrasi per provinsi",
+        "rujukan": [
+          "Djaafara dkk. 2026, PLoS NTD",
+          "Sugeno dkk. 2023, BMC Public Health",
+          "Hii dkk. 2012, PLoS NTD"
+        ],
+        "alasan": "Sudah diuji di 34 provinsi Indonesia; peringatan hingga 16 minggu"
+      },
+      "tkt": {
+        "nilai": 2,
+        "dasar": "Model & data dirumuskan"
+      },
+      "status_bukti": "Uji retrospektif DBD 2024 = berikutnya (Fase 0)",
+      "statistik": [
+        {
+          "nilai": "±250 rb",
+          "label": "Kasus DBD 2024",
+          "sumber": "Kemenkes 2024",
+          "status": "BERSUMBER"
+        },
+        {
+          "nilai": "1.239",
+          "label": "Kematian s.d. minggu ke-43 2024",
+          "sumber": "Kemenkes 2024",
+          "status": "BERSUMBER"
+        },
+        {
+          "nilai": "96%",
+          "label": "Insidensi rata-rata lebih tinggi saat El Niño kuat",
+          "sumber": "Djaafara dkk. 2026",
+          "status": "BERSUMBER"
+        }
+      ],
+      "pemetaan_data": {
+        "A_sinyal": "SKDR dugaan dengue",
+        "BD_pemicu_rentan": "BMKG hujan, suhu, ENSO",
+        "E_stok_konsumsi": "JakSIMPUS/SIMRS (infus, NS1)",
+        "F_kapasitas": "SIRANAP anak"
+      },
+      "umpan_sinyal": [
+        "SKDR suspek dengue (mingguan)",
+        "BMKG curah hujan & suhu",
+        "Indeks ENSO (El Niño/La Niña)"
+      ],
+      "industri": {
+        "kategori": "Cairan infus, parasetamol sirup/tablet, tes cepat NS1",
+        "calon_pembeli": "Produsen infus, PBF, distributor alkes"
+      },
+      "perluasan": "Malaria untuk kabupaten 3T endemis (Fase 4, 2029)",
+      "tanggal_simulasi_default": "2027-02-01",
+      "catatan_pola": "Mengapa penting: kelompok rentan menentukan bentuk sediaan yang naik, sehingga faskes dan industri menyiapkan sediaan yang tepat. Dosis & proporsi dari pedoman resmi, diverifikasi tim klinis."
+    },
+    {
+      "id": "ispa",
+      "nama": "ISPA",
+      "nama_pendek": "ISPA",
+      "pola": "Udara Musiman",
+      "kelompok_menu": "SEPANJANG_TAHUN",
+      "ikon": "Wind",
+      "penggerak": "Musim, PM2.5, dan asap karhutla",
+      "sinyal_pemicu": "Musim, PM2.5, asap",
+      "jeda_sinyal": "DKI mulai naik September, puncak Oktober–November; puskesmas melihat lonjakan tiap Februari",
+      "yang_berpindah": "Asap dan polusi terbawa angin lintas wilayah",
+      "data_utama": "SKDR ISPA/ILI/pneumonia + BMKG kualitas udara + SiPongi",
+      "proksi": {
+        "nama": "Polusi satelit (Sentinel-5P) untuk wilayah tanpa stasiun PM2.5",
+        "status": "RANCANGAN",
+        "catatan": "dipakai bila sumber utama & cadangan kosong; diuji di Fase 0"
+      },
+      "siapkan": [
+        "Obat simptomatik",
+        "Antibiotik sesuai indikasi",
+        "Masker"
+      ],
+      "kelompok_rentan": [
+        {
+          "kelompok": "Balita",
+          "sediaan": [
+            "Sediaan anak (sirup)",
+            "O₂ bila pneumonia"
+          ]
+        },
+        {
+          "kelompok": "Dewasa",
+          "sediaan": [
+            "Obat simptomatik",
+            "Antibiotik sesuai indikasi",
+            "Masker"
+          ]
+        },
+        {
+          "kelompok": "Lansia",
+          "sediaan": [
+            "Simptomatik",
+            "O₂",
+            "Masker"
+          ]
+        }
+      ],
+      "model": {
+        "nama": "Regresi Serfling / SARIMAX + kovariat PM2.5 & titik panas",
+        "rujukan": [
+          "Serfling 1963, Public Health Rep 78(6):494–506",
+          "Muscatello dkk. 2008, Commun Dis Intell 32(4)"
+        ],
+        "alasan": "Metode baku memisahkan musiman normal dari lonjakan"
+      },
+      "tkt": {
+        "nilai": 2,
+        "dasar": "Model & data dirumuskan"
+      },
+      "status_bukti": "Rancangan; uji lapangan di Fase 1–2",
+      "statistik": [
+        {
+          "nilai": "~100 rb",
+          "label": "Kasus/bulan di DKI",
+          "sumber": "Dinkes DKI 2023",
+          "status": "BERSUMBER"
+        },
+        {
+          "nilai": "~200 rb",
+          "label": "Kasus/bulan Jabodetabek saat polusi Agu 2023",
+          "sumber": "Dinkes DKI 2023",
+          "status": "BERSUMBER"
+        },
+        {
+          "nilai": "5,57 juta",
+          "label": "ISPA kumulatif SKDR 2026 (terbanyak)",
+          "sumber": "Laporan Mingguan PIE & KLB 2026",
+          "status": "BERSUMBER"
+        }
+      ],
+      "pemetaan_data": {
+        "A_sinyal": "SKDR ISPA, ILI, pneumonia",
+        "BD_pemicu_rentan": "BMKG kualitas udara + SiPongi",
+        "E_stok_konsumsi": "JakSIMPUS",
+        "F_kapasitas": null
+      },
+      "umpan_sinyal": [
+        "SKDR ISPA/ILI/pneumonia (mingguan)",
+        "BMKG kualitas udara (PM2.5)",
+        "SiPongi titik panas karhutla"
+      ],
+      "industri": {
+        "kategori": "Obat batuk-pilek, antipiretik, antibiotik ISPA, masker",
+        "calon_pembeli": "Produsen OTC, PBF, jaringan apotek"
+      },
+      "tanggal_simulasi_default": "2027-02-01",
+      "catatan_pola": "Mengapa penting: kelompok rentan menentukan bentuk sediaan yang naik, sehingga faskes dan industri menyiapkan sediaan yang tepat. Dosis & proporsi dari pedoman resmi, diverifikasi tim klinis."
+    },
+    {
+      "id": "lepto-banjir",
+      "nama": "Leptospirosis & Diare",
+      "nama_pendek": "Lepto & Diare",
+      "pola": "Bencana (Banjir)",
+      "kelompok_menu": "SEPANJANG_TAHUN",
+      "ikon": "Waves",
+      "penggerak": "Banjir dan hujan lebat",
+      "sinyal_pemicu": "Peringatan banjir",
+      "jeda_sinyal": "Muncul setelah kejadian banjir; dugaan nasional 2026 memuncak pada minggu ke-10",
+      "yang_berpindah": "Pengungsi dan pekerja pembersihan pascabanjir",
+      "data_utama": "SKDR dugaan lepto & diare + peringatan BMKG + data pengungsi BPBD",
+      "proksi": {
+        "nama": "Luas genangan satelit (Sentinel-1) / inaRISK BNPB",
+        "status": "RANCANGAN",
+        "catatan": "dipakai bila sumber utama & cadangan kosong; diuji di Fase 0"
+      },
+      "siapkan": [
+        "Doksisiklin",
+        "Oralit",
+        "Zinc"
+      ],
+      "kelompok_rentan": [
+        {
+          "kelompok": "Laki-laki dewasa pekerja luar ruang",
+          "sediaan": [
+            "Doksisiklin terapi & profilaksis"
+          ]
+        },
+        {
+          "kelompok": "Anak",
+          "sediaan": [
+            "Oralit",
+            "Zinc"
+          ]
+        },
+        {
+          "kelompok": "Pengungsi",
+          "sediaan": [
+            "Obat kulit",
+            "Obat kronis"
+          ]
+        }
+      ],
+      "model": {
+        "nama": "Regresi Poisson Bayesian dipicu kejadian banjir",
+        "rujukan": [
+          "Mwachui dkk. 2015, PLoS NTD 9(9):e0003843",
+          "Baharom dkk. 2024, Heliyon 10(1):e23473"
+        ],
+        "alasan": "Kasus jarang; banjir terbukti faktor risiko (model prakiraan = rancangan tim)"
+      },
+      "tkt": {
+        "nilai": 2,
+        "dasar": "Desain"
+      },
+      "status_bukti": "Rancangan; divalidasi retrospektif tingkat kota/provinsi + simulasi",
+      "statistik": [
+        {
+          "nilai": "66",
+          "label": "Kematian dari 545 kasus (Jateng 2024)",
+          "sumber": "Dinkes Jateng 2024",
+          "status": "BERSUMBER"
+        },
+        {
+          "nilai": "1,54–6,04",
+          "label": "AOR paparan banjir (2 systematic review)",
+          "sumber": "Mwachui dkk. 2015; Baharom dkk. 2024",
+          "status": "BERSUMBER"
+        },
+        {
+          "nilai": "281",
+          "label": "Suspek nasional di puncak minggu ke-10 2026",
+          "sumber": "Laporan Mingguan PIE & KLB 2026",
+          "status": "BERSUMBER"
+        }
+      ],
+      "pemetaan_data": {
+        "A_sinyal": "SKDR dugaan lepto, diare",
+        "BD_pemicu_rentan": "BMKG peringatan hujan/banjir",
+        "E_stok_konsumsi": "JakSIMPUS (doksisiklin, oralit, zinc)",
+        "F_kapasitas": "SIRANAP"
+      },
+      "umpan_sinyal": [
+        "SKDR dugaan leptospirosis & diare (mingguan)",
+        "Peringatan dini hujan lebat/banjir BMKG",
+        "Data pengungsi BPBD"
+      ],
+      "industri": {
+        "kategori": "Oralit, zinc, doksisiklin, obat kulit",
+        "calon_pembeli": "Produsen generik/OTC"
+      },
+      "tanggal_simulasi_default": "2027-02-01",
+      "catatan_pola": "Mengapa penting: kelompok rentan menentukan bentuk sediaan yang naik, sehingga faskes dan industri menyiapkan sediaan yang tepat. Dosis & proporsi dari pedoman resmi, diverifikasi tim klinis."
+    },
+    {
+      "id": "campak-klb",
+      "nama": "Campak & Difteri",
+      "nama_pendek": "Campak & Difteri",
+      "pola": "KLB Imunisasi",
+      "kelompok_menu": "SEPANJANG_TAHUN",
+      "ikon": "Syringe",
+      "penggerak": "Kantong cakupan imunisasi rendah",
+      "sinyal_pemicu": "Imunisasi rendah",
+      "jeda_sinyal": "Suspek 2026 melonjak pada minggu ke-10 dan ke-14; risiko naik saat anak rentan berkumpul",
+      "yang_berpindah": "Anak rentan berkumpul: pesantren, mudik, tahun ajaran baru",
+      "data_utama": "ASIK (imunisasi) + SKDR suspek campak",
+      "proksi": {
+        "nama": "Selisih kelahiran BPS − imunisasi ASIK",
+        "status": "RANCANGAN",
+        "catatan": "dipakai bila sumber utama & cadangan kosong; diuji di Fase 0"
+      },
+      "siapkan": [
+        "Vaksin MR (ORI)",
+        "Vitamin A",
+        "Ruang isolasi"
+      ],
+      "kelompok_rentan": [
+        {
+          "kelompok": "Balita belum imunisasi",
+          "sediaan": [
+            "Vaksin MR (ORI)",
+            "Vitamin A sesuai usia"
+          ]
+        },
+        {
+          "kelompok": "Kasus terkonfirmasi",
+          "sediaan": [
+            "Ruang isolasi",
+            "Difteri: ADS (cepat kedaluwarsa, penempatan kritis)"
+          ]
+        }
+      ],
+      "model": {
+        "nama": "Akumulasi populasi rentan + skor risiko per kecamatan",
+        "rujukan": [
+          "Guerra dkk. 2017, Lancet Infect Dis 17(12)",
+          "Fine 1993, Epidemiol Rev 15(2):265–302"
+        ],
+        "alasan": "Sinyal dari celah imunisasi, bukan iklim"
+      },
+      "tkt": {
+        "nilai": 2,
+        "dasar": "Desain"
+      },
+      "status_bukti": "Rancangan; divalidasi retrospektif (campak 2025) + simulasi",
+      "statistik": [
+        {
+          "nilai": "116",
+          "label": "KLB di 89 kab/kota (2025)",
+          "sumber": "Kemenkes 2025",
+          "status": "BERSUMBER"
+        },
+        {
+          "nilai": "11.094",
+          "label": "Kasus terkonfirmasi; 69 kematian (2025)",
+          "sumber": "Kemenkes 2025",
+          "status": "BERSUMBER"
+        },
+        {
+          "nilai": "~67%",
+          "label": "Kasus tanpa riwayat imunisasi",
+          "sumber": "Kemenkes 2025",
+          "status": "BERSUMBER"
+        }
+      ],
+      "pemetaan_data": {
+        "A_sinyal": "SKDR dugaan campak",
+        "BD_pemicu_rentan": "ASIK + kelahiran BPS",
+        "E_stok_konsumsi": "SMILE (MR, vitamin A)",
+        "F_kapasitas": "SIRANAP isolasi"
+      },
+      "umpan_sinyal": [
+        "ASIK cakupan imunisasi MR per kelurahan",
+        "SKDR suspek campak (mingguan)",
+        "Kelahiran BPS (proksi rentan)"
+      ],
+      "industri": {
+        "kategori": "Vaksin MR, vitamin A",
+        "calon_pembeli": "Produsen vaksin, PBF vaksin"
+      },
+      "perluasan": "Difteri memakai sinyal yang sama (celah imunisasi)",
+      "tanggal_simulasi_default": "2027-02-01",
+      "catatan_pola": "Mengapa penting: kelompok rentan menentukan bentuk sediaan yang naik, sehingga faskes dan industri menyiapkan sediaan yang tepat. Dosis & proporsi dari pedoman resmi, diverifikasi tim klinis."
+    },
+    {
+      "id": "covid-delta",
+      "nama": "Pandemi: Patogen Baru",
+      "nama_pendek": "Pandemi",
+      "pola": "Pandemi (acuan COVID-19 Delta 2021)",
+      "kelompok_menu": "MODE_PUNCAK",
+      "ikon": "Globe2",
+      "penggerak": "Patogen baru di luar negeri",
+      "sinyal_pemicu": "WHO DON & keterisian RS",
+      "jeda_sinyal": "Delta 2021: WHO 4 Apr → masuk RI 3 Mei → ICU DKI penuh ~21 Jun",
+      "yang_berpindah": "Orang terinfeksi melalui bandara, komuter, dan mudik",
+      "data_utama": "WHO DON + komuter BPS + SIRANAP",
+      "proksi": {
+        "nama": "Kepadatan & konektivitas dari lampu malam",
+        "status": "RANCANGAN",
+        "catatan": "dipakai bila sumber utama & cadangan kosong; diuji di Fase 0"
+      },
+      "siapkan": [
+        "ICU",
+        "O₂",
+        "APD",
+        "Obat simptomatik & terapi"
+      ],
+      "kelompok_rentan": [
+        {
+          "kelompok": "Lansia & komorbid",
+          "sediaan": [
+            "TT isolasi/ICU",
+            "O₂",
+            "Obat terapi"
+          ]
+        },
+        {
+          "kelompok": "Tenaga kesehatan",
+          "sediaan": [
+            "Alat pelindung diri"
+          ]
+        }
+      ],
+      "model": {
+        "nama": "SEIR metapopulasi + mobilitas, diperbarui inferensi Bayesian",
+        "rujukan": [
+          "Li dkk. 2020, Science 368(6490):489–493"
+        ],
+        "alasan": "Patogen baru tanpa data historis butuh model mekanistik"
+      },
+      "tkt": {
+        "nilai": 3,
+        "dasar": "Uji retrospektif Delta DKI"
+      },
+      "status_bukti": "Uji retrospektif Delta 2021 selesai",
+      "statistik": [
+        {
+          "nilai": "94%",
+          "label": "ICU RS rujukan DKI terisi (6 Jul 2021)",
+          "sumber": "Pemprov DKI 2021",
+          "status": "BERSUMBER"
+        },
+        {
+          "nilai": "~12×",
+          "label": "Kebutuhan obat terapi naik",
+          "sumber": "Kemenkes 26 Jul 2021",
+          "status": "BERSUMBER"
+        },
+        {
+          "nilai": "4–6 mgg",
+          "label": "Industri menaikkan produksi",
+          "sumber": "Kemenkes 26 Jul 2021",
+          "status": "BERSUMBER"
+        }
+      ],
+      "pemetaan_data": {
+        "A_sinyal": "SKDR (ILI/ISPA berat, COVID)",
+        "BD_pemicu_rentan": "WHO DON + komuter BPS",
+        "E_stok_konsumsi": "SIMRS (O₂, APD, obat)",
+        "F_kapasitas": "SIRANAP isolasi/ICU"
+      },
+      "umpan_sinyal": [
+        "WHO Disease Outbreak News",
+        "Laporan mingguan PIE Kemenkes",
+        "SIRANAP keterisian TT"
+      ],
+      "industri": {
+        "kategori": "APD, oksigen, obat terapi",
+        "calon_pembeli": "Industri/distributor alkes, RS"
+      },
+      "tanggal_simulasi_default": "2021-06-10",
+      "catatan_pola": "Mengapa penting: kelompok rentan menentukan bentuk sediaan yang naik, sehingga faskes dan industri menyiapkan sediaan yang tepat. Dosis & proporsi dari pedoman resmi, diverifikasi tim klinis."
+    }
+  ],
+  "latar_belakang": {
+    "setiap_tahun": [
+      {
+        "modul": "dbd",
+        "nilai": "±250 rb",
+        "label": "kasus DBD setahun (2024)",
+        "sumber": "Kemenkes 2024",
+        "status": "BERSUMBER"
+      },
+      {
+        "modul": "ispa",
+        "nilai": "~100 rb",
+        "label": "kasus ISPA/bulan di DKI",
+        "sumber": "Dinkes DKI 2023",
+        "status": "BERSUMBER"
+      },
+      {
+        "modul": "lepto-banjir",
+        "nilai": "66",
+        "label": "kematian leptospirosis (Jateng 2024)",
+        "sumber": "Dinkes Jateng 2024",
+        "status": "BERSUMBER"
+      },
+      {
+        "modul": "campak-klb",
+        "nilai": "116",
+        "label": "KLB campak di 89 kab/kota (2025)",
+        "sumber": "Kemenkes 2025",
+        "status": "BERSUMBER"
+      }
+    ],
+    "saat_pandemi": [
+      {
+        "nilai": "36% → 94%",
+        "label": "ICU DKI dalam 5 minggu (2021)",
+        "sumber": "Pemprov DKI 2021",
+        "status": "BERSUMBER"
+      },
+      {
+        "nilai": "~12×",
+        "label": "kebutuhan obat terapi",
+        "sumber": "Kemenkes 26 Jul 2021",
+        "status": "BERSUMBER"
+      },
+      {
+        "nilai": "4–6 mgg",
+        "label": "industri menaikkan produksi",
+        "sumber": "Kemenkes 26 Jul 2021",
+        "status": "BERSUMBER"
+      }
+    ],
+    "akar_masalah": [
+      "Datanya sudah ada (SKDR, BMKG, SIRANAP, SATUSEHAT)",
+      "Stok dihitung dari riwayat",
+      "Tidak ada tenggat bertindak"
+    ],
+    "pertanyaan_kunci": "Kapan paling lambat kami harus mulai bersiap?"
+  }
+}
