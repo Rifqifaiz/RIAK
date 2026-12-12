@@ -4,7 +4,86 @@ import { EntryPoint } from '../types';
 import { SectionTag, GradientCard } from '../components/common/CommonUi';
 import { Angka } from '../components/common/Angka';
 import { DataMissing } from '../components/common/DataMissing';
-import { Globe, Plane, Clock } from 'lucide-react';
+import { Globe, Plane, Clock, Radio, Info, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useScenario } from '../store/scenario';
+import { useDiseaseModules } from '../data/useModules';
+import { cariModul, isPandemi } from '../data/modules';
+import { ModulIcon } from '../components/common/ModulIcon';
+import { DiseaseModule } from '../types';
+
+/** Kartu sinyal pemicu untuk pola non-pandemi. Tidak mengarang nilai sinyal. */
+const SinyalPola: React.FC<{ m: DiseaseModule }> = ({ m }) => (
+  <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <GradientCard hoverEffect={false} className="lg:col-span-2">
+      <div className="mb-4 flex items-center gap-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-gradient text-white">
+          <ModulIcon ikon={m.ikon} className="h-5 w-5" />
+        </span>
+        <div>
+          <h3 className="font-display text-lg font-bold text-ink">Sinyal pemicu {m.nama}</h3>
+          <p className="text-xs text-ink-muted">Pola {m.pola}</p>
+        </div>
+      </div>
+      <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+        {[
+          ['Sinyal pemicu', m.sinyal_pemicu],
+          ['Data utama', m.data_utama],
+          ['Jeda sinyal', m.jeda_sinyal],
+          ['Proksi (rancangan)', `${m.proksi.nama} — ${m.proksi.catatan}`],
+        ].map(([k, v]) => (
+          <div key={k} className="rounded-xl border border-line bg-surface-2 p-3">
+            <dt className="text-[11px] font-bold uppercase tracking-wider text-brand-blue">{k}</dt>
+            <dd className="mt-1 text-ink">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full text-left text-xs">
+          <thead>
+            <tr className="border-b border-line text-ink-muted">
+              <th className="py-2 pr-3">Pertanyaan</th>
+              <th className="py-2">Sumber (arsitektur A–D)</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            <tr>
+              <td className="py-2 pr-3 font-semibold text-ink">A · Ada sinyal lonjakan?</td>
+              <td className="py-2 text-ink-muted">{m.pemetaan_data.A_sinyal}</td>
+            </tr>
+            <tr>
+              <td className="py-2 pr-3 font-semibold text-ink">B–D · Ada pemicu / siapa rentan?</td>
+              <td className="py-2 text-ink-muted">{m.pemetaan_data.BD_pemicu_rentan}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </GradientCard>
+
+    <GradientCard hoverEffect={false}>
+      <div className="mb-3 flex items-center gap-2 text-sm font-bold text-brand-blue">
+        <Radio className="h-4 w-4" />
+        <h3>Umpan sinyal</h3>
+      </div>
+      <ul className="space-y-3">
+        {m.umpan_sinyal.map((u) => (
+          <li key={u} className="rounded-xl border border-line bg-surface-2 p-3">
+            <div className="text-xs font-semibold text-ink">{u}</div>
+            <div className="mt-1">
+              <DataMissing label="Belum tersambung — butuh PKS/integrasi (Fase 0–2)" showLink={false} />
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 flex items-start gap-1.5 text-[11px] text-ink-muted">
+        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> Jam pra-kedatangan hanya untuk mode pandemi.
+      </p>
+      <Link to="/pola" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-brand-blue hover:underline">
+        Lihat pola lengkap <ArrowRight className="h-3.5 w-3.5" />
+      </Link>
+    </GradientCard>
+  </div>
+);
 
 interface PathogenItem {
   id: string;
@@ -17,6 +96,10 @@ interface PathogenItem {
 }
 
 export const Radar: React.FC = () => {
+  const scenarioId = useScenario((st) => st.scenarioId);
+  const modulFile = useDiseaseModules();
+  const modul = cariModul(modulFile, scenarioId);
+  const pandemi = isPandemi(scenarioId);
   const [profiles, setProfiles] = useState<PathogenItem[]>([]);
   const [selectedProfileIndex, setSelectedProfileIndex] = useState<number>(0);
   const [entryPoints, setEntryPoints] = useState<EntryPoint[]>([]);
@@ -95,16 +178,35 @@ export const Radar: React.FC = () => {
     <div className="mx-auto max-w-[1200px] px-4 py-8 space-y-8">
       {/* Header */}
       <div>
-        <SectionTag>FASE −1: WABAH DI LUAR NEGERI</SectionTag>
+        <SectionTag>SINYAL LONJAKAN · SEMUA POLA</SectionTag>
         <h1 className="mt-2 font-display text-3xl md:text-4xl font-extrabold text-ink tracking-tight">
-          RADAR — Surveilans Global & Jam Pra-Kedatangan
+          RADAR — Ada sinyal lonjakan?
         </h1>
         <p className="mt-2 text-sm text-ink-muted max-w-3xl leading-relaxed">
-          Mendeteksi sinyal wabah sejak masih berada di luar negeri dan menghitung batas waktu persiapan sebelum kasus impor pertama tiba di pintu masuk Indonesia.
+          {pandemi
+            ? 'Mode puncak pandemi: mendeteksi sinyal wabah sejak masih berada di luar negeri dan menghitung batas waktu persiapan sebelum kasus impor pertama tiba di pintu masuk Indonesia.'
+            : 'Membaca sinyal pemicu tiap pola (iklim, polusi, banjir, celah imunisasi) dari sistem resmi yang sudah ada. Pilih pola lain lewat menu skenario di kanan atas.'}
         </p>
         <div className="mt-4 h-0.5 w-full bg-brand-gradient rounded-full" />
       </div>
 
+      {!pandemi && modul && <SinyalPola m={modul} />}
+
+      {pandemi && modul && (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl border border-brand-pink/30 bg-brand-pink-50/50 p-4 text-sm">
+          <span className="inline-flex items-center gap-2 font-bold text-ink">
+            <ModulIcon ikon={modul.ikon} className="h-4 w-4 text-brand-pink" /> {modul.nama}
+            {scenarioId === 'disease-x-sedang' && (
+              <span className="rounded-full bg-transparency-fiktif/15 px-2 py-0.5 text-[10px] font-bold text-transparency-fiktif">DISEASE X · FIKTIF</span>
+            )}
+          </span>
+          <span className="text-ink-muted"><strong className="text-ink">Sinyal:</strong> {modul.sinyal_pemicu}</span>
+          <span className="text-ink-muted"><strong className="text-ink">Jeda:</strong> {modul.jeda_sinyal}</span>
+          <span className="text-ink-muted"><strong className="text-ink">Siapkan:</strong> {modul.siapkan.join(', ')}</span>
+        </div>
+      )}
+
+      {pandemi && (
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column */}
         <div className="space-y-6">
@@ -304,6 +406,7 @@ export const Radar: React.FC = () => {
           </GradientCard>
         </div>
       </div>
+      )}
     </div>
   );
 };
