@@ -2,6 +2,52 @@ import React, { useState } from 'react';
 import { SectionTag, GradientCard } from '../components/common/CommonUi';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { Play, AlertTriangle, FileText, CheckCircle2, RotateCcw } from 'lucide-react';
+import { useScenario, SKENARIO, cariSkenario } from '../store/scenario';
+import { ModulIcon } from '../components/common/ModulIcon';
+import { SkenarioId } from '../types';
+
+interface Inject {
+  label: string;
+  pesan: string;
+}
+
+/** Inject latihan per pola. Semua angka di dalamnya FIKTIF (untuk latihan, bukan data nyata). */
+const INJECT_PANDEMI: Inject[] = [
+  { label: 'Pengiriman Oksigen Tertunda 7 Hari', pesan: 'Pengiriman pasokan oksigen tertunda 7 hari akibat gangguan rantai pasok pabrik.' },
+  { label: 'RS Rujukan Menutup ICU Sementara', pesan: 'RS Rujukan Utama menutup sementara 30% tempat tidur ICU untuk sterilisasi.' },
+  { label: 'Lonjakan Kasus Impor Bandara (2×)', pesan: 'Lonjakan kepulangan jemaah/wisatawan: kasus impor awal melonjak 2× lipat.' },
+  { label: 'Tenaga Perawat Sakit 15%', pesan: 'Klaster internal nakes: 15% perawat isolasi terkonfirmasi sakit.' },
+];
+
+export const INJECT_PER_POLA: Record<SkenarioId, Inject[]> = {
+  dbd: [
+    { label: 'Prakiraan BMKG: hujan di atas normal 3 minggu', pesan: 'Prakiraan BMKG: curah hujan di atas normal 3 minggu ke depan.' },
+    { label: 'Infus jalur reguler tertunda 10 hari', pesan: 'Pengiriman infus jalur reguler tertunda 10 hari.' },
+  ],
+  ispa: [
+    { label: 'PM2.5 > ambang sehat 7 hari', pesan: 'PM2.5 di atas ambang sehat 7 hari berturut-turut.' },
+    { label: 'Sirup anak menipis di puskesmas tetangga', pesan: 'Stok sirup anak menipis di puskesmas tetangga.' },
+  ],
+  'lepto-banjir': [
+    { label: 'Peringatan dini banjir BMKG', pesan: 'Peringatan dini banjir BMKG untuk wilayah Anda.' },
+    { label: 'Posko pengungsi dibuka (300 orang)', pesan: 'Posko pengungsi dibuka untuk 300 orang.' },
+  ],
+  'campak-klb': [
+    { label: 'Cakupan MR kelurahan X < 80%', pesan: 'Cakupan imunisasi MR kelurahan X di bawah 80%.' },
+    { label: 'Libur sekolah & arus mudik dimulai', pesan: 'Libur sekolah dan arus mudik dimulai.' },
+  ],
+  'covid-delta': INJECT_PANDEMI,
+  'disease-x-sedang': INJECT_PANDEMI,
+};
+
+const KEPUTUSAN_CONTOH: Record<SkenarioId, [string, string]> = {
+  dbd: ['Infus RL', 'Ajukan pengadaan lewat jalur darurat Sudin'],
+  ispa: ['Sirup parasetamol anak', 'Mulai pengadaan jalur reguler'],
+  'lepto-banjir': ['Doksisiklin & oralit', 'Siapkan paket posko pengungsi'],
+  'campak-klb': ['Vaksin MR & vitamin A', 'Minta alokasi program untuk ORI'],
+  'covid-delta': ['Obat Antiviral', 'Rilis Stok Penyangga Gudang Farmasi'],
+  'disease-x-sedang': ['Obat Antiviral', 'Rilis Stok Penyangga Gudang Farmasi'],
+};
 
 interface DecisionLogItem {
   id: number;
@@ -31,6 +77,9 @@ export const Latihan: React.FC = () => {
   ]);
 
   const [activeInject, setActiveInject] = useState<string | null>(null);
+  const { scenarioId, setScenario } = useScenario();
+  const pola = cariSkenario(scenarioId);
+  const injects = INJECT_PER_POLA[scenarioId] ?? INJECT_PANDEMI;
 
   function addInject(msg: string) {
     setActiveInject(msg);
@@ -58,12 +107,43 @@ export const Latihan: React.FC = () => {
       <div>
         <SectionTag>MASA DAMAI: SIMULASI KESIAPSIAGAAN</SectionTag>
         <h1 className="mt-2 font-display text-3xl md:text-4xl font-extrabold text-ink tracking-tight">
-          Mode Latihan — Tabletop Simulation Disease X
+          Mode Latihan — Simulasi Meja (Tabletop) per Pola
         </h1>
         <p className="mt-2 text-sm text-ink-muted max-w-3xl leading-relaxed">
-          Simulasi latihan kesiapsiagaan meja (tabletop exercise) bagi jajaran pimpinan RS dan dinas kesehatan untuk menguji kecepatan pengambilan keputusan logistik sebelum krisis terjadi.
+          Simulasi latihan kesiapsiagaan meja (tabletop exercise) bagi jajaran pimpinan faskes dan dinas kesehatan untuk menguji kecepatan pengambilan keputusan logistik sebelum krisis terjadi.
         </p>
         <div className="mt-4 h-0.5 w-full bg-brand-gradient rounded-full" />
+      </div>
+
+      {/* Pemilih pola latihan */}
+      <div className="rounded-2xl border border-line bg-surface p-4 shadow-sm">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-bold text-ink-muted">Pola latihan</span>
+          <span className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted">
+            <span className="rounded-full bg-transparency-fiktif px-1.5 py-0.5 text-[9px] font-bold text-white">FIKTIF</span>
+            Semua angka dalam inject adalah skenario latihan, bukan data nyata.
+          </span>
+        </div>
+        <div role="radiogroup" aria-label="Pola latihan" className="flex flex-wrap gap-2">
+          {SKENARIO.map((sk) => (
+            <button
+              key={sk.id}
+              role="radio"
+              aria-checked={scenarioId === sk.id}
+              onClick={() => {
+                setScenario(sk.id);
+                setActiveInject(null);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                scenarioId === sk.id
+                  ? 'border-brand-blue bg-brand-blue text-white shadow-sm'
+                  : 'border-line bg-surface-2 text-ink-muted hover:border-brand-blue/40 hover:text-ink'
+              }`}
+            >
+              <ModulIcon ikon={sk.ikon} className="h-3.5 w-3.5" /> {sk.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -79,35 +159,24 @@ export const Latihan: React.FC = () => {
             </p>
 
             <div className="space-y-2.5">
-              <button
-                onClick={() => addInject('Pengiriman pasokan oksigen tertunda 7 hari akibat gangguan rantai pasok pabrik.')}
-                className="w-full text-left p-2.5 rounded-xl border border-line bg-surface-2 hover:border-brand-pink hover:bg-brand-pink-50/30 text-xs font-semibold text-ink transition"
-              >
-                + Pengiriman Oksigen Tertunda 7 Hari
-              </button>
-              <button
-                onClick={() => addInject('RS Rujukan Utama menutup sementara 30% tempat tidur ICU untuk sterilisasi.')}
-                className="w-full text-left p-2.5 rounded-xl border border-line bg-surface-2 hover:border-brand-pink hover:bg-brand-pink-50/30 text-xs font-semibold text-ink transition"
-              >
-                + RS Rujukan Menutup ICU Sementara
-              </button>
-              <button
-                onClick={() => addInject('Lonjakan kepulangan jemaah/wisatawan: kasus impor awal melonjak 2× lipat.')}
-                className="w-full text-left p-2.5 rounded-xl border border-line bg-surface-2 hover:border-brand-pink hover:bg-brand-pink-50/30 text-xs font-semibold text-ink transition"
-              >
-                + Lonjakan Kasus Impor Bandara (2×)
-              </button>
-              <button
-                onClick={() => addInject('Klaster internal nakes: 15% perawat isolasi terkonfirmasi sakit.')}
-                className="w-full text-left p-2.5 rounded-xl border border-line bg-surface-2 hover:border-brand-pink hover:bg-brand-pink-50/30 text-xs font-semibold text-ink transition"
-              >
-                + Tenaga Perawat Sakit 15%
-              </button>
+              {injects.map((inj) => (
+                <button
+                  key={inj.label}
+                  onClick={() => addInject(inj.pesan)}
+                  className="w-full text-left p-2.5 rounded-xl border border-line bg-surface-2 hover:border-brand-pink hover:bg-brand-pink-50/30 text-xs font-semibold text-ink transition"
+                >
+                  + {inj.label}
+                </button>
+              ))}
             </div>
+            <p className="mt-2 text-[11px] text-ink-muted">
+              Pola: <span className="font-semibold text-ink">{pola.label}</span> ·{' '}
+              <span className="rounded-full bg-transparency-fiktif px-1.5 py-0.5 text-[9px] font-bold text-white">FIKTIF</span>
+            </p>
 
             {activeInject && (
               <div className="mt-4 p-3 rounded-xl bg-status-terlewat-bg border border-status-terlewat/30 text-xs text-ink">
-                <span className="font-bold text-status-terlewat block mb-1">INJECT AKTIF:</span>
+                <span className="font-bold text-status-terlewat block mb-1">INJECT AKTIF (FIKTIF):</span>
                 {activeInject}
               </div>
             )}
@@ -140,7 +209,7 @@ export const Latihan: React.FC = () => {
 
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => addDecision('Obat Antiviral', 'Rilis Stok Penyangga Gudang Farmasi')}
+                  onClick={() => addDecision(...KEPUTUSAN_CONTOH[scenarioId])}
                   className="rounded-xl bg-brand-blue px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-blue/90 shadow transition"
                 >
                   + Catat Keputusan
