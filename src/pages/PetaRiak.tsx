@@ -10,9 +10,16 @@ import { Region, Facility, LeadTime } from '../types';
 import { SectionTag, GradientCard } from '../components/common/CommonUi';
 import { Angka } from '../components/common/Angka';
 import { Link } from 'react-router-dom';
+import { BannerModePandemi } from '../components/common/BannerModePandemi';
+import { useScenario } from '../store/scenario';
+import { useDiseaseModules } from '../data/useModules';
+import { isPandemi } from '../data/modules';
 import { Play, Pause, RotateCcw, Building2, Map as MapIcon, Satellite } from 'lucide-react';
 
 export const PetaRiak: React.FC = () => {
+  const scenarioId = useScenario((s) => s.scenarioId);
+  const modulFile = useDiseaseModules();
+  const modulAktif = isPandemi(scenarioId) ? null : modulFile?.modul.find((m) => m.id === scenarioId);
   const [regions, setRegions] = useState<Region[]>([]);
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [selectedRegionCode, setSelectedRegionCode] = useState<string>('3171');
@@ -104,6 +111,13 @@ export const PetaRiak: React.FC = () => {
         </p>
         <div className="mt-4 h-0.5 w-full bg-brand-gradient rounded-full" />
       </div>
+
+      {modulAktif && (
+        <BannerModePandemi>
+          Peta penyebaran antarwilayah saat ini untuk mode puncak pandemi. Modul {modulAktif.nama} (TKT {modulAktif.tkt.nilai}) memakai{' '}
+          {modulAktif.model.nama}; peta risiko per kab/kota menyusul di Fase 0.
+        </BannerModePandemi>
+      )}
 
       {/* Control Panel */}
       <div className="bg-surface rounded-2xl border border-line p-4 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
@@ -229,6 +243,10 @@ export const PetaRiak: React.FC = () => {
           </div>
 
           <div className="absolute bottom-3 left-3 z-[1000] max-w-[80%] rounded-xl bg-surface/90 backdrop-blur p-2.5 text-[11px] text-ink-muted border border-line shadow-sm pointer-events-none">
+            <span className="mb-1.5 block border-b border-line pb-1.5">
+              <span className="mr-1 rounded-full bg-transparency-ilustrasi px-1.5 py-0.5 text-[9px] font-bold text-white">ILUSTRASI</span>
+              Animasi: kurva sederhana untuk demo alur, bukan keluaran SEIR metapopulasi (sedang dikembangkan, lihat Metodologi).
+            </span>
             {zoom < ZOOM_RS ? (
               <>
                 <span className="inline-block h-2 w-2 rounded-full bg-[#f472b6]" /> RS · <span className="inline-block h-2 w-2 rounded-full bg-[#34d399]" /> Puskesmas — klik titik untuk detail, atau klik wilayah untuk zoom.

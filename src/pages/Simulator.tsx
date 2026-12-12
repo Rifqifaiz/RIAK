@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { SectionTag, GradientCard } from '../components/common/CommonUi';
 import { Angka } from '../components/common/Angka';
+import { BannerModePandemi } from '../components/common/BannerModePandemi';
 import { Sliders, ShieldCheck, TrendingDown, Users, AlertCircle } from 'lucide-react';
 
 export const Simulator: React.FC = () => {
@@ -53,6 +54,10 @@ export const Simulator: React.FC = () => {
         <div className="mt-4 h-0.5 w-full bg-brand-gradient rounded-full" />
       </div>
 
+      <BannerModePandemi>
+        Simulator opsi pembatasan khusus mode pandemi. Untuk empat pola sepanjang tahun, tindakan utamanya adalah pengadaan sebelum BWB (lihat RESPONS).
+      </BannerModePandemi>
+
       {/* 3 Option Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {options.map((opt) => (
@@ -80,11 +85,11 @@ export const Simulator: React.FC = () => {
             <div className="space-y-2 text-xs border-t border-line/60 pt-3">
               <div className="flex justify-between">
                 <span className="text-ink-muted">Pergeseran Puncak:</span>
-                <span className="font-mono font-bold text-brand-blue">{opt.pergeseranPuncak}</span>
+                <span className="font-mono font-bold text-brand-blue"><Angka nilai={opt.pergeseranPuncak} status="ILUSTRASI" sumber="Angka contoh skenario simulator (ILUSTRASI), bukan keluaran model terkalibrasi" /></span>
               </div>
               <div className="flex justify-between">
                 <span className="text-ink-muted">Tinggi Puncak:</span>
-                <span className="font-mono font-bold text-status-aman">{opt.penurunanPuncak}</span>
+                <span className="font-mono font-bold text-status-aman"><Angka nilai={opt.penurunanPuncak} status="ILUSTRASI" sumber="Angka contoh skenario simulator (ILUSTRASI), bukan keluaran model terkalibrasi" /></span>
               </div>
             </div>
           </div>
@@ -120,21 +125,21 @@ export const Simulator: React.FC = () => {
           <div className="p-4 rounded-xl bg-surface-2 border border-line">
             <span className="text-xs text-ink-muted">Penundaan Puncak Kasus</span>
             <div className="font-mono text-2xl font-bold text-brand-blue mt-1">
-              {currentOpt.pergeseranPuncak}
+              <Angka nilai={currentOpt.pergeseranPuncak} status="ILUSTRASI" sumber="Angka contoh skenario simulator (ILUSTRASI), bukan keluaran model terkalibrasi" />
             </div>
             <p className="text-[11px] text-ink-muted mt-1">Waktu tambahan faskes bersiap</p>
           </div>
           <div className="p-4 rounded-xl bg-surface-2 border border-line">
             <span className="text-xs text-ink-muted">Penurunan Beban Puncak</span>
             <div className="font-mono text-2xl font-bold text-status-aman mt-1">
-              {currentOpt.penurunanPuncak}
+              <Angka nilai={currentOpt.penurunanPuncak} status="ILUSTRASI" sumber="Angka contoh skenario simulator (ILUSTRASI), bukan keluaran model terkalibrasi" />
             </div>
             <p className="text-[11px] text-ink-muted mt-1">Keterisian RS lebih terkendali</p>
           </div>
           <div className="p-4 rounded-xl bg-surface-2 border border-line">
             <span className="text-xs text-ink-muted">Hari-Pasien Terlindungi</span>
             <div className="font-mono text-2xl font-bold text-brand-pink mt-1">
-              {currentOpt.penghematanHariTempatTidur}
+              <Angka nilai={currentOpt.penghematanHariTempatTidur} status="ILUSTRASI" sumber="Angka contoh skenario simulator (ILUSTRASI), bukan keluaran model terkalibrasi" />
             </div>
             <p className="text-[11px] text-ink-muted mt-1">Σ max(0, Kebutuhan − Kapasitas)</p>
           </div>

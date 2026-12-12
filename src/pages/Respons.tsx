@@ -39,7 +39,7 @@ export const Respons: React.FC = () => {
           RESPONS — Batas Waktu Bertindak & Paket Kebutuhan
         </h1>
         <p className="mt-2 text-sm text-ink-muted max-w-3xl leading-relaxed">
-          Kapan stok atau kapasitas akan habis, dan tanggal paling lambat tiap jalur pengadaan harus dimulai agar barang tiba tepat waktu:{' '}
+          Kapan stok obat, BMHP, dan vaksin di faskes primer — atau kapasitas RS saat pandemi — akan habis, dan tanggal paling lambat tiap jalur pengadaan harus dimulai agar barang tiba tepat waktu:{' '}
           <span className="font-mono font-semibold text-ink">BWB = T<sub>habis</sub> − L − S</span>.
         </p>
         <div className="mt-4 h-0.5 w-full bg-brand-gradient rounded-full" />
