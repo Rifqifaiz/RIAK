@@ -120,13 +120,15 @@ export const TimelineBwb: React.FC<{
   tanggalHariIni: string;
   tanggalBwb: string;
   tanggalPenuh: string;
-}> = ({ tanggalHariIni, tanggalBwb, tanggalPenuh }) => {
+  /** Label titik akhir, mis. "Stok Habis" untuk obat & BMHP. */
+  labelAkhir?: string;
+}> = ({ tanggalHariIni, tanggalBwb, tanggalPenuh, labelAkhir = 'Faskes Penuh' }) => {
   return (
     <div className="w-full bg-surface-2 rounded-xl p-4 border border-line">
       <div className="flex items-center justify-between text-xs font-mono font-medium text-ink-muted mb-2">
         <span>Hari Ini ({tanggalHariIni})</span>
         <span className="text-brand-pink font-bold">BWB ({tanggalBwb})</span>
-        <span className="text-status-terlewat font-bold">Faskes Penuh ({tanggalPenuh})</span>
+        <span className="text-status-terlewat font-bold">{labelAkhir} ({tanggalPenuh})</span>
       </div>
       <div className="relative flex h-3 w-full items-center rounded-full bg-line overflow-hidden">
         <div className="h-full bg-status-aman-bg border-r-2 border-status-aman w-1/3" />
