@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import logoBaruBiru from '../assets/riak-logo-baru-biru.png';
+import logoBaruPutih from '../assets/riak-logo-baru-putih.png';
 import { Link, useNavigate } from 'react-router-dom';
 import { SectionTag, StatTile } from '../components/common/CommonUi';
 import { Angka } from '../components/common/Angka';
@@ -144,7 +146,11 @@ export const Beranda: React.FC<BerandaProps> = ({ onReplaySplash, introPlaying =
           </div>
 
           <div className="max-w-3xl space-y-3">
-            <h1 className="font-display text-6xl md:text-7xl font-extrabold tracking-tight text-ink dark:text-white">RIAK</h1>
+            <h1 className="flex justify-center">
+              <span className="sr-only">RIAK</span>
+              <img src={logoBaruBiru} alt="" aria-hidden="true" className="h-20 w-auto select-none dark:hidden md:h-28" draggable={false} />
+              <img src={logoBaruPutih} alt="" aria-hidden="true" className="hidden h-20 w-auto select-none dark:block md:h-28" draggable={false} />
+            </h1>
             <p className="font-display text-xl md:text-2xl font-bold bg-gradient-to-r from-brand-blue via-[#5B2C7A] to-brand-pink bg-clip-text text-transparent dark:from-cyan-300 dark:via-blue-200 dark:to-pink-300">
               Radar Indikasi Awal Kedaruratan
             </p>
