@@ -220,7 +220,7 @@ Semua teks UI berbahasa Indonesia baku yang ringkas. Format tanggal `21 Jun 2021
 4. **Cara kerja**: 4 kartu modul (RADAR · RIAK · RESPONS · LATIHAN) dengan pertanyaan masing-masing (bagian 7) + rumus BWB + `TimelineBwb`.
 5. **Bukti**: 3 angka uji 2021 (1–4 hari · 11–15 hari · 15–24 hari) → tautan Studi Kasus.
 6. **Prinsip**: Penghubung, bukan pengganti · Data agregat saja · Keputusan oleh pejabat · Setiap angka bersumber.
-7. **Footer**: tim (Mohammad Rifqi Faiz – FF, ketua; Kelvin Ricardo – FF; Alfie Vere Likhie – FK; Yuda Ardianysah – FEB; Harman Hakim – Fasilkom), sumber data, lisensi, "Prototipe, bukan sistem resmi pemerintah".
+7. **Footer**: tim dengan jabatan (M. Rifqi Faiz – CEO, Farmasi; Kelvin Ricardo – COO, Farmasi; Alfie Vere Likhie – CMO, Kedokteran; Yuda Ardiansyah – CFO, Ekonomi; Harman Hakim – CTO, Sistem Informasi), tautan Lima Pola, kerangka sumber data, lisensi, "Prototipe, bukan sistem resmi pemerintah".
 
 ### 6.2 RADAR `/radar` (Fase −1: wabah masih di luar negeri)
 - **Umpan Wabah Global**: daftar dari `who_don.json` (judul, tanggal, tautan ke WHO). Tampilkan "Snapshot diambil: {tanggal}". Bila file kosong → `DataMissing`. **Jangan mengarang item wabah.** Catatan: "WHO EIOS tersedia melalui Kemenkes (kerja sama)."

@@ -1,6 +1,7 @@
 import React from 'react';
 import { SectionTag, GradientCard } from '../components/common/CommonUi';
-import { Shield, Users, Award, BookCheck, FileText } from 'lucide-react';
+import { Shield, BookCheck } from 'lucide-react';
+import { TimRiak, ValidasiLapangan, PetaJalanPilot, EtikaRegulasi, TujuanDampak, Keberlanjutan } from '../components/tentang/BagianTentang';
 
 export const Tentang: React.FC = () => {
   return (
@@ -12,55 +13,17 @@ export const Tentang: React.FC = () => {
           Tentang RIAK & Tim Pengembang
         </h1>
         <p className="mt-2 text-sm text-ink-muted max-w-3xl leading-relaxed">
-          Karya inovasi kesiapsiagaan pandemi untuk The 10th Open Innovation 2026, IMERI Fakultas Kedokteran Universitas Indonesia.
+          Karya inovasi kesiapsiagaan lonjakan penyakit, sepanjang tahun dan saat pandemi, untuk The 10th Open Innovation 2026, IMERI Fakultas Kedokteran Universitas Indonesia.
         </p>
         <div className="mt-4 h-0.5 w-full bg-brand-gradient rounded-full" />
       </div>
 
-      {/* Team Members Grid */}
-      <GradientCard hoverEffect={false}>
-        <div className="flex items-center gap-2 mb-4 text-brand-blue font-bold text-sm">
-          <Users className="h-4 w-4" />
-          <h3>Tim Multidisiplin Universitas Indonesia</h3>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <div className="p-4 rounded-xl bg-surface-2 border border-line">
-            <span className="text-[10px] font-bold text-brand-pink uppercase">Ketua Tim</span>
-            <h4 className="font-display font-bold text-sm text-ink mt-0.5">Mohammad Rifqi Faiz</h4>
-            <p className="text-xs text-ink-muted mt-1">Fakultas Farmasi</p>
-            <p className="text-[11px] text-ink-muted/80 mt-2">Logistik farmasi, model BWB, arsitektur sistem.</p>
-          </div>
-
-          <div className="p-4 rounded-xl bg-surface-2 border border-line">
-            <span className="text-[10px] font-bold text-brand-blue uppercase">Anggota</span>
-            <h4 className="font-display font-bold text-sm text-ink mt-0.5">Kelvin Ricardo</h4>
-            <p className="text-xs text-ink-muted mt-1">Fakultas Farmasi</p>
-            <p className="text-[11px] text-ink-muted/80 mt-2">Kajian rantai pasok obat dan waktu tunggu pengadaan.</p>
-          </div>
-
-          <div className="p-4 rounded-xl bg-surface-2 border border-line">
-            <span className="text-[10px] font-bold text-brand-blue uppercase">Anggota</span>
-            <h4 className="font-display font-bold text-sm text-ink mt-0.5">Alfie Vere Likhie</h4>
-            <p className="text-xs text-ink-muted mt-1">Fakultas Kedokteran</p>
-            <p className="text-[11px] text-ink-muted/80 mt-2">Validasi klinis, parameter patogen, kebutuhan isolasi & ICU.</p>
-          </div>
-
-          <div className="p-4 rounded-xl bg-surface-2 border border-line">
-            <span className="text-[10px] font-bold text-brand-blue uppercase">Anggota</span>
-            <h4 className="font-display font-bold text-sm text-ink mt-0.5">Yuda Ardianysah</h4>
-            <p className="text-xs text-ink-muted mt-1">Fakultas Ekonomi & Bisnis</p>
-            <p className="text-[11px] text-ink-muted/80 mt-2">Analisis dampak sosial-ekonomi intervensi dan pembiayaan.</p>
-          </div>
-
-          <div className="p-4 rounded-xl bg-surface-2 border border-line">
-            <span className="text-[10px] font-bold text-brand-blue uppercase">Anggota</span>
-            <h4 className="font-display font-bold text-sm text-ink mt-0.5">Harman Hakim</h4>
-            <p className="text-xs text-ink-muted mt-1">Fakultas Ilmu Komputer</p>
-            <p className="text-[11px] text-ink-muted/80 mt-2">Pemrosesan data BPS/INACOVID, komputasi model, dan deployment.</p>
-          </div>
-        </div>
-      </GradientCard>
+      <TimRiak />
+      <ValidasiLapangan />
+      <TujuanDampak />
+      <PetaJalanPilot />
+      <Keberlanjutan />
+      <EtikaRegulasi />
 
       {/* Ethical Framework & Claims (SPEC §11) */}
       <GradientCard hoverEffect={false}>
@@ -73,7 +36,11 @@ export const Tentang: React.FC = () => {
           <div className="p-3.5 rounded-xl bg-surface-2 border border-line">
             <h4 className="font-bold text-ink mb-1">Klaim Kebaruan:</h4>
             <p className="text-ink-muted">
-              "Dalam penelusuran tim, belum ditemukan sistem yang menyambungkan sinyal wabah luar negeri, penyebaran antarwilayah, dan kapasitas tiap fasilitas kesehatan menjadi tenggat keputusan yang terkuantifikasi. Preseden tenggat berbasis waktu tunggu ada di tingkat satu rumah sakit tunggal; RIAK membawanya ke lintas wilayah dan memulainya sejak fase luar negeri."
+              "Dalam penelusuran tim, belum ditemukan sistem yang menyambungkan sinyal lonjakan (SKDR, iklim, imunisasi, wabah luar negeri), stok faskes, dan waktu tunggu pengadaan menjadi tenggat bertindak per faskes dan per produk."
+            </p>
+            <p className="mt-2 text-ink-muted">
+              Preseden: WHO EIOS · BlueDot (deteksi sinyal); WHO COVID-ESFT (estimasi kebutuhan suplai); CHIME (Weissman 2020, proyeksi kapasitas RS);
+              model surge Northeastern · Safavi 2021 (tenggat kapasitas tingkat RS).
             </p>
           </div>
 

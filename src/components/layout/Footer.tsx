@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '../common/CommonUi';
 import { ONE_LINER, TAGLINE } from '../../content/brand';
+import { TIM } from '../../content/tim';
 
 export const Footer: React.FC = () => {
   return (
@@ -25,11 +26,11 @@ export const Footer: React.FC = () => {
           <div>
             <h4 className="text-xs font-bold text-ink uppercase tracking-wider mb-3">Tim Pengembang</h4>
             <ul className="space-y-1 text-xs">
-              <li><span className="font-semibold text-ink">Mohammad Rifqi Faiz</span> — Fakultas Farmasi (Ketua)</li>
-              <li><span className="font-semibold text-ink">Kelvin Ricardo</span> — Fakultas Farmasi</li>
-              <li><span className="font-semibold text-ink">Alfie Vere Likhie</span> — Fakultas Kedokteran</li>
-              <li><span className="font-semibold text-ink">Yuda Ardianysah</span> — Fakultas Ekonomi & Bisnis</li>
-              <li><span className="font-semibold text-ink">Harman Hakim</span> — Fakultas Ilmu Komputer</li>
+              {TIM.map((t) => (
+                <li key={t.nama}>
+                  <span className="font-semibold text-ink">{t.nama}</span> — {t.jabatan} ({t.bidang})
+                </li>
+              ))}
             </ul>
             <p className="text-[11px] text-ink-muted/80 mt-2">Universitas Indonesia</p>
           </div>
@@ -37,6 +38,11 @@ export const Footer: React.FC = () => {
           <div>
             <h4 className="text-xs font-bold text-ink uppercase tracking-wider mb-3">Tautan & Sumber Data</h4>
             <ul className="space-y-1.5 text-xs">
+              <li>
+                <Link to="/pola" className="hover:text-brand-blue">
+                  Lima Pola
+                </Link>
+              </li>
               <li>
                 <Link to="/studi-kasus-2021" className="hover:text-brand-blue">
                   Studi Kasus Delta 2021
@@ -53,7 +59,8 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li className="pt-2 text-[11px] text-ink-muted/80">
-                Data RS & Kasus 2021: INACOVID (lisensi MIT), bersumber data resmi Kemenkes RI, SIRANAP, BPS.
+                Kerangka sumber data: SKDR, BMKG, WHO DON, ASIK, BPS, SMILE/SSL, JakSIMPUS, SIRANAP, KFA (rancangan integrasi; belum ada PKS). Data RS
+                & kasus 2021: INACOVID (lisensi MIT).
               </li>
             </ul>
           </div>
