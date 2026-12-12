@@ -18,8 +18,18 @@
    "L_hari": 2,
    "status": "ILUSTRASI",
    "sumber": "Contoh hitung Final Pitch Deck (slide 5 & A4)"
+  },
+  {
+   "id": "mutasi",
+   "nama": "Mutasi dari faskes tetangga",
+   "L_hari": 1,
+   "status": "ILUSTRASI",
+   "sumber": "Wawancara apoteker puskesmas Des 2026: pengadaan darurat 1–2 hari bila stok ada; transfer antar-puskesmas dimungkinkan"
   }
  ],
+ "cadangan_donor_hari": 7,
+ "cadangan_donor_status": "ASUMSI",
+ "cadangan_donor_sumber": "Stok pengaman faskes pemberi = 7 hari kebutuhan P90; usulan tim, disepakati dengan apoteker pilot",
  "faskes": [
   {
    "id": "A",

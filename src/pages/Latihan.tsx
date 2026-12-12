@@ -5,10 +5,17 @@ import { Play, AlertTriangle, FileText, CheckCircle2, RotateCcw } from 'lucide-r
 import { useScenario, SKENARIO, cariSkenario } from '../store/scenario';
 import { ModulIcon } from '../components/common/ModulIcon';
 import { SkenarioId } from '../types';
+import { useDemoPaket } from '../data/useModules';
+import { useJalur, pendekFaskes } from '../components/respons/FaskesPrimer';
+import { UsulanMutasiKartu, BarisUsulan } from '../components/respons/UsulanMutasi';
+import { hitungTabel } from '../engine/paketKebutuhan';
+import { jalurSendiri, mutasiUntukBaris } from '../engine/mutasiPaket';
 
 interface Inject {
   label: string;
   pesan: string;
+  /** Efek simulasi: banjir di faskes contoh B (kasus lepto-banjir ×3 selama 21 hari). */
+  efek?: 'banjir-B';
 }
 
 /** Inject latihan per pola. Semua angka di dalamnya FIKTIF (untuk latihan, bukan data nyata). */
@@ -31,6 +38,11 @@ export const INJECT_PER_POLA: Record<SkenarioId, Inject[]> = {
   'lepto-banjir': [
     { label: 'Peringatan dini banjir BMKG', pesan: 'Peringatan dini banjir BMKG untuk wilayah Anda.' },
     { label: 'Posko pengungsi dibuka (300 orang)', pesan: 'Posko pengungsi dibuka untuk 300 orang.' },
+    {
+      label: 'Banjir melanda wilayah faskes B; posko pengungsi dibuka',
+      pesan: 'Banjir melanda wilayah Puskesmas Contoh B; posko pengungsi dibuka. Kasus Leptospirosis & Diare di faskes B diperkirakan ×3 selama 21 hari.',
+      efek: 'banjir-B',
+    },
   ],
   'campak-klb': [
     { label: 'Cakupan MR kelurahan X < 80%', pesan: 'Cakupan imunisasi MR kelurahan X di bawah 80%.' },
@@ -77,15 +89,33 @@ export const Latihan: React.FC = () => {
   ]);
 
   const [activeInject, setActiveInject] = useState<string | null>(null);
-  const { scenarioId, setScenario } = useScenario();
+  const [efek, setEfek] = useState<Inject['efek'] | null>(null);
+  const { scenarioId, setScenario, simulationDate, cadanganS } = useScenario();
+  const paket = useDemoPaket();
+  const jalurLengkap = useJalur(paket);
   const pola = cariSkenario(scenarioId);
   const injects = INJECT_PER_POLA[scenarioId] ?? INJECT_PANDEMI;
 
-  function addInject(msg: string) {
+  function addInject(msg: string, ef?: Inject['efek']) {
     setActiveInject(msg);
+    setEfek(ef ?? null);
   }
 
-  function addDecision(sumberDaya: string, tindakan: string) {
+  // Efek inject banjir: hitung usulan mutasi untuk faskes B (FIKTIF + data contoh ILUSTRASI)
+  const usulanBanjir: BarisUsulan[] = (() => {
+    if (efek !== 'banjir-B' || !paket || scenarioId !== 'lepto-banjir') return [];
+    const opsi = {
+      hariIniISO: simulationDate,
+      S: cadanganS,
+      jalur: jalurSendiri(jalurLengkap),
+      pengaliKasus: { faktor: 3, hari: 21, faskesId: 'B' as const, modul: 'lepto-banjir' as const },
+    };
+    return hitungTabel(paket, 'lepto-banjir', 'B', opsi)
+      .map((b) => ({ b, m: mutasiUntukBaris(paket, b, { ...opsi, jalur: jalurLengkap }, paket.cadangan_donor_hari ?? 7) }))
+      .filter((x): x is BarisUsulan => !!x.m && x.m.usulan.length > 0);
+  })();
+
+  function addDecision(sumberDaya: string, tindakan: string, sebelumBwb = true) {
     setLogs((prev) => [
       ...prev,
       {
@@ -93,7 +123,7 @@ export const Latihan: React.FC = () => {
         waktu: 'Hari ke-18',
         sumberDaya,
         tindakan,
-        sebelumBwb: true,
+        sebelumBwb,
       },
     ]);
   }
@@ -133,6 +163,7 @@ export const Latihan: React.FC = () => {
               onClick={() => {
                 setScenario(sk.id);
                 setActiveInject(null);
+                setEfek(null);
               }}
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                 scenarioId === sk.id
@@ -162,7 +193,7 @@ export const Latihan: React.FC = () => {
               {injects.map((inj) => (
                 <button
                   key={inj.label}
-                  onClick={() => addInject(inj.pesan)}
+                  onClick={() => addInject(inj.pesan, inj.efek)}
                   className="w-full text-left p-2.5 rounded-xl border border-line bg-surface-2 hover:border-brand-pink hover:bg-brand-pink-50/30 text-xs font-semibold text-ink transition"
                 >
                   + {inj.label}
@@ -234,9 +265,15 @@ export const Latihan: React.FC = () => {
                       <td className="py-2.5 px-3 font-medium text-ink">{l.sumberDaya}</td>
                       <td className="py-2.5 px-3 text-ink-muted">{l.tindakan}</td>
                       <td className="py-2.5 px-3 text-center">
-                        <span className="inline-flex items-center gap-1 text-status-aman font-bold">
-                          <CheckCircle2 className="h-3.5 w-3.5" /> Sebelum BWB
-                        </span>
+                        {l.sebelumBwb ? (
+                          <span className="inline-flex items-center gap-1 text-status-aman font-bold">
+                            <CheckCircle2 className="h-3.5 w-3.5" /> Sebelum BWB
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-status-terlewat font-bold">
+                            <AlertTriangle className="h-3.5 w-3.5" /> Setelah BWB
+                          </span>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -256,6 +293,35 @@ export const Latihan: React.FC = () => {
           </GradientCard>
         </div>
       </div>
+
+      {efek === 'banjir-B' && paket && (
+        usulanBanjir.length > 0 ? (
+          <UsulanMutasiKartu
+            data={paket}
+            penerimaId="B"
+            baris={usulanBanjir}
+            hariIniISO={simulationDate}
+            S={cadanganS}
+            cadanganDonorHari={paket.cadangan_donor_hari ?? 7}
+            tampilPeta={false}
+            onCatat={(b, u) =>
+              addDecision(
+                b.item.nama,
+                `Usulkan mutasi ${u.jumlah.toLocaleString('id-ID')} ${b.item.satuan} dari ${pendekFaskes(
+                  paket.faskes.find((f) => f.id === u.dariFaskesId)?.nama ?? u.dariFaskesId,
+                )} ke Puskesmas Contoh B (persetujuan Sudin)`,
+                u.statusMutasi !== 'TERLEWAT',
+              )
+            }
+          />
+        ) : (
+          <GradientCard hoverEffect={false}>
+            <p className="text-xs text-ink-muted">
+              Dengan tanggal simulasi & cadangan S saat ini, jalur pengadaan Puskesmas Contoh B masih sempat, jadi belum ada usulan mutasi.
+            </p>
+          </GradientCard>
+        )
+      )}
     </div>
   );
 };

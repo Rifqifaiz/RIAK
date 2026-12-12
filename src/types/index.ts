@@ -217,6 +217,8 @@ export interface DemoPaketFile {
   horizon_hari: number;
   S_default_hari: number;
   cadangan_donor_hari?: number;
+  cadangan_donor_status?: TransparencyStatus;
+  cadangan_donor_sumber?: string;
   jalur_pengadaan: JalurPengadaanDemo[];
   faskes: FaskesDemo[];
   kasus_harian: Partial<Record<ModulId, Record<FaskesDemoId, { p50: number[]; p90: number[] }>>>;

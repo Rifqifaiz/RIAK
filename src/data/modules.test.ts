@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DiseaseModulesFile, DemoPaketFile } from '../types';
 import { hitungItem } from '../engine/paketKebutuhan';
+import { jalurSendiri, mutasiUntukBaris } from '../engine/mutasiPaket';
 
 const baca = <T,>(f: string): T => JSON.parse(readFileSync(join(__dirname, '..', '..', 'public', 'data', f), 'utf8'));
 const modul = baca<DiseaseModulesFile>('disease_modules.json');
@@ -35,7 +36,7 @@ describe('demo_paket_kebutuhan.json', () => {
 
   it('contoh deck terulang dari data: T_habis 20 Mar, reguler 15 Feb SIAGA, darurat 15 Mar AMAN', () => {
     const rl = paket.item.find((i) => i.id === 'infus-rl')!;
-    const b = hitungItem(paket, rl, 'A', { hariIniISO: '2027-02-01', S: 3, jalur: paket.jalur_pengadaan })!;
+    const b = hitungItem(paket, rl, 'A', { hariIniISO: '2027-02-01', S: 3, jalur: jalurSendiri(paket.jalur_pengadaan) })!;
     expect(b.tHabis).toBe('2027-03-20');
     expect(b.jalur.map((j) => [j.bwb, j.status])).toEqual([
       ['2027-02-15', 'SIAGA'],
@@ -50,4 +51,21 @@ describe('demo_paket_kebutuhan.json', () => {
     }
   });
 
+  it('jalur mutasi (L 1) & cadangan donor 7 hari tersedia', () => {
+    expect(paket.jalur_pengadaan.find((j) => j.id === 'mutasi')?.L_hari).toBe(1);
+    expect(paket.cadangan_donor_hari).toBe(7);
+    const rl = paket.item.find((i) => i.id === 'infus-rl')!;
+    expect(rl.stok_per_faskes).toEqual({ A: 400, B: 40, C: 100 });
+    expect(Object.values(rl.sumber_dana)).toEqual(['BLUD', 'BLUD', 'BLUD']);
+  });
+
+  it('dari data: Infus RL Puskesmas B → usulan mutasi A → B 11 kolf, BWB mutasi 1 Feb SIAGA', () => {
+    const rl = paket.item.find((i) => i.id === 'infus-rl')!;
+    const opsi = { hariIniISO: '2027-02-01', S: 3, jalur: paket.jalur_pengadaan };
+    const b = hitungItem(paket, rl, 'B', { ...opsi, jalur: jalurSendiri(opsi.jalur) })!;
+    expect(b.tHabis).toBe('2027-02-05');
+    const m = mutasiUntukBaris(paket, b, opsi, 7)!;
+    expect(m).toMatchObject({ berlaku: true, bwb: '2027-02-01', status: 'SIAGA', kekurangan: 11, sisaKekurangan: 0, masihSempat: true });
+    expect(m.usulan.map((u) => [u.dariFaskesId, u.keFaskesId, u.jumlah])).toEqual([['A', 'B', 11]]);
+  });
 });
